@@ -1,0 +1,212 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact � Nexpeer</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="navbar-logo">
+      <div class="navbar-logo-icon">N</div>
+      <span class="navbar-logo-text">Nex<span>peer</span></span>
+    </a>
+    <div class="navbar-search">
+      <svg class="navbar-search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" placeholder="Search for anything�">
+    </div>
+    <nav class="navbar-nav">
+      <a href="index.html">Explore</a>
+      <a href="contact.html" class="active">Contact</a>
+    </nav>
+    <div class="navbar-actions">
+      <button class="theme-toggle" aria-label="Toggle dark mode"></button>
+      <a href="user/messages.html" class="icon-btn"><span class="badge-dot"></span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></a>
+      <a href="user/index.html" class="user-avatar-btn"><img src="" width="28" height="28" class="avatar" style="border-radius:50%" alt="Avatar" data-auth-avatar><span data-auth-name>Login</span></a>
+      <a href="user/add-product.html" class="btn btn-accent btn-sm"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Sell</a>
+      <button class="mobile-menu-btn" aria-label="Menu"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu">
+  <div class="mobile-menu-panel">
+    <button class="mobile-menu-close">?</button>
+    <div class="mobile-nav-links">
+      <a href="index.html">Explore</a>
+      <a href="user/add-product.html">Sell an Item</a>
+      <a href="user/messages.html">Messages</a>
+      <a href="user/index.html">My Profile</a>
+      <a href="contact.html">Contact</a>
+      <hr class="divider">
+      <a href="#" data-logout data-login-only style="display:none">Logout</a>
+    </div>
+  </div>
+</div>
+
+<!-- -------------------------------
+     CONTACT PAGE
+------------------------------- -->
+<main class="contact-page">
+  <div class="container">
+
+    <!-- Page Header -->
+    <div class="contact-page-header">
+      <span class="section-label">Get In Touch</span>
+      <h1 class="contact-page-title">We'd love to hear from you</h1>
+      <p class="contact-page-sub">Have a question, suggestion, or concern? Our team usually responds within 2 business hours.</p>
+    </div>
+
+    <!-- Grid: Form + Info -->
+    <div class="contact-grid">
+
+      <!-- Contact Form Card -->
+      <div class="contact-form-card card">
+        <h2 class="contact-form-title">Send us a message</h2>
+
+        <form class="contact-form" novalidate>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="cf-name">Full Name</label>
+              <input type="text" id="cf-name" class="form-control" placeholder="Jane Smith" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cf-email">Email Address</label>
+              <input type="email" id="cf-email" class="form-control" placeholder="jane@email.com" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cf-subject">Subject</label>
+            <div class="form-select-wrap">
+              <select id="cf-subject" class="form-control">
+                <option value="">Select a topic�</option>
+                <option>General Inquiry</option>
+                <option>Report a Listing</option>
+                <option>Dispute / Buyer Protection</option>
+                <option>Account Issue</option>
+                <option>Partnership or Press</option>
+                <option>Feature Request</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cf-message">Message</label>
+            <textarea id="cf-message" class="form-control" rows="6" placeholder="Tell us what's on your mind�" required></textarea>
+          </div>
+
+          <div class="flex items-center gap-3 mb-6">
+            <input type="checkbox" id="cf-consent" style="width:16px;height:16px;accent-color:var(--accent)">
+            <label for="cf-consent" style="font-size:var(--text-xs);color:var(--text-secondary)">I agree to Nexpeer's <a href="#" style="color:var(--accent)">Privacy Policy</a> and consent to being contacted.</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Send Message
+          </button>
+
+          <!-- Success State (hidden by default) -->
+          <div class="contact-success" id="contact-success" style="display:none">
+            <div class="contact-success-icon">?</div>
+            <div class="contact-success-text">
+              <strong>Message sent!</strong><br>
+              Thanks for reaching out. We'll get back to you within 2 hours.
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Info Sidebar -->
+      <div>
+        <div class="contact-info-card card mb-6">
+          <h3 class="contact-info-title">Contact Details</h3>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div>
+              <div class="contact-info-label">Email</div>
+              <a href="mailto:hello@Nexpeer.app" class="contact-info-value">hello@Nexpeer.app</a>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.59 1.14h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.01z"/></svg>
+            </div>
+            <div>
+              <div class="contact-info-label">Phone</div>
+              <a href="tel:+15124930001" class="contact-info-value">+1 (512) 493-0001</a>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="contact-info-label">Office</div>
+              <span class="contact-info-value">King Fahd Rd, Al Olaya<br>Riyadh, Saudi Arabia</span>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <div class="contact-info-label">Support Hours</div>
+              <span class="contact-info-value">Mon�Fri, 9am�6pm CST</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map Placeholder -->
+        <div class="map-placeholder">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div class="map-placeholder-text">801 Congress Ave, Austin TX</div>
+        </div>
+
+        <!-- FAQ Snippet -->
+        <div class="card" style="padding:var(--space-6);margin-top:var(--space-5)">
+          <div class="contact-info-title mb-4">Quick Answers</div>
+          <div class="faq-item">
+            <div class="faq-q">How do I report a fraudulent listing?</div>
+            <div class="faq-a">Use the "Report" button on any product page or email us with the listing URL.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">When will my listing be approved?</div>
+            <div class="faq-a">Most listings are reviewed and approved within 2�4 business hours.</div>
+          </div>
+          <div class="faq-item" style="border:none;padding-bottom:0;margin-bottom:0">
+            <div class="faq-q">Is Nexpeer free to use?</div>
+            <div class="faq-a">Listing and buying are completely free. We charge a 5% seller fee only when an item sells.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><div class="footer-brandname">Nex<span>peer</span></div><p class="footer-tagline">Saudi Arabia's marketplace for buying and selling.</p></div>
+      <div><div class="footer-col-title">Marketplace</div><div class="footer-links"><a href="index.html" class="footer-link">Browse All</a><a href="user/add-product.html" class="footer-link">Sell an Item</a></div></div>
+      <div><div class="footer-col-title">Legal</div><div class="footer-links"><a href="#" class="footer-link">Privacy Policy</a><a href="#" class="footer-link">Terms</a></div></div>
+    </div>
+    <div class="footer-bottom"><span>� 2026 Nexpeer. All rights reserved.</span></div>
+  </div>
+</footer>
+
+<script type="module" src="js/script.js"></script>
+</body>
+</html>

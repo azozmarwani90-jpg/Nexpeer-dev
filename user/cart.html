@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cart — Nexpeer</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .cart-page { padding: var(--space-10) 0 var(--space-16); }
+    .cart-grid { display: grid; grid-template-columns: 1fr 340px; gap: var(--space-8); align-items: start; }
+    @media (max-width: 768px) { .cart-grid { grid-template-columns: 1fr; } }
+    .cart-items-list { display: flex; flex-direction: column; gap: var(--space-4); }
+    .cart-item {
+      display: flex; gap: var(--space-4); align-items: flex-start;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: var(--space-4);
+    }
+    .cart-item-img { width: 90px; height: 90px; border-radius: var(--radius-lg); object-fit: cover; flex-shrink: 0; background: var(--surface-2); }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-title { font-weight: 600; font-size: var(--text-base); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cart-item-meta { font-size: var(--text-xs); color: var(--text-muted); margin-bottom: 8px; }
+    .cart-item-price { font-size: var(--text-lg); font-weight: 700; color: var(--primary); }
+    .cart-item-removed { opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .cart-summary {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+      padding: var(--space-6); position: sticky; top: 80px;
+    }
+    .cart-summary-title { font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-5); }
+    .cart-summary-row { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-3); }
+    .cart-summary-row.total { font-weight: 700; font-size: var(--text-base); color: var(--text-primary); border-top: 1px solid var(--border); padding-top: var(--space-3); margin-top: var(--space-2); }
+    .escrow-note { margin-top: var(--space-4); padding: var(--space-4); background: rgba(5,150,105,.08); border-radius: var(--radius-lg); font-size: var(--text-xs); color: var(--text-secondary); line-height: 1.6; }
+    .empty-cart { text-align: center; padding: var(--space-16) 0; }
+    .empty-cart-icon { font-size: 3rem; margin-bottom: var(--space-4); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-logo">
+      <div class="navbar-logo-icon">N</div>
+      <span class="navbar-logo-text">Nex<span>peer</span></span>
+    </a>
+    <div class="navbar-search">
+      <svg class="navbar-search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" placeholder="Search for anything…">
+    </div>
+    <nav class="navbar-nav">
+      <a href="../index.html">Explore</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+    <div class="navbar-actions">
+      <button class="theme-toggle" aria-label="Toggle dark mode"></button>
+      <a href="messages.html" class="icon-btn" aria-label="Messages">
+        <span class="badge-dot" style="display:none"></span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </a>
+      <a href="cart.html" class="icon-btn" aria-label="Cart" style="color:var(--primary)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      </a>
+      <a href="index.html" class="user-avatar-btn">
+        <img src="" width="28" height="28" class="avatar" style="border-radius:50%" alt="Avatar" data-auth-avatar>
+        <span data-auth-name>Login</span>
+      </a>
+      <a href="add-product.html" class="btn btn-accent btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Sell
+      </a>
+      <button class="mobile-menu-btn" aria-label="Menu">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu">
+  <div class="mobile-menu-panel">
+    <button class="mobile-menu-close">✕</button>
+    <div class="mobile-nav-links">
+      <a href="../index.html">Explore</a>
+      <a href="add-product.html">Sell an Item</a>
+      <a href="messages.html">Messages</a>
+      <a href="cart.html">My Cart</a>
+      <a href="index.html">My Profile</a>
+      <a href="../contact.html">Contact</a>
+      <hr class="divider">
+      <a href="#" data-logout data-login-only style="display:none">Logout</a>
+    </div>
+  </div>
+</div>
+
+<main class="cart-page">
+  <div class="container">
+
+    <nav class="breadcrumb" aria-label="Breadcrumb" style="margin-bottom:var(--space-6)">
+      <a href="../index.html">Home</a>
+      <span class="breadcrumb-sep">›</span>
+      <a href="index.html">My Profile</a>
+      <span class="breadcrumb-sep">›</span>
+      <span>Cart</span>
+    </nav>
+
+    <h1 style="font-size:var(--text-3xl);font-weight:800;margin-bottom:var(--space-8)">
+      🛒 My Cart <span id="cart-count" style="font-size:var(--text-xl);font-weight:500;color:var(--text-muted)"></span>
+    </h1>
+
+    <!-- Loading / empty states -->
+    <div id="cart-loading" style="text-align:center;padding:var(--space-10);color:var(--text-muted)">Loading your cart…</div>
+
+    <div id="cart-empty" class="empty-cart" style="display:none">
+      <div class="empty-cart-icon">🛒</div>
+      <h2 style="font-size:var(--text-2xl);font-weight:700;margin-bottom:var(--space-2)">Your cart is empty</h2>
+      <p style="color:var(--text-muted);margin-bottom:var(--space-6)">Browse the marketplace and add items you love.</p>
+      <a href="../index.html" class="btn btn-primary">Browse Listings</a>
+    </div>
+
+    <div id="cart-content" class="cart-grid" style="display:none">
+      <!-- Items -->
+      <div>
+        <div class="cart-items-list" id="cart-items-list"></div>
+      </div>
+
+      <!-- Summary -->
+      <div class="cart-summary">
+        <div class="cart-summary-title">Order Summary</div>
+        <div class="cart-summary-row">
+          <span id="sum-items-label">Items</span>
+          <span id="sum-subtotal">SAR 0</span>
+        </div>
+        <div class="cart-summary-row total">
+          <span>Total</span>
+          <span id="sum-total">SAR 0</span>
+        </div>
+
+        <button id="checkout-btn" class="btn btn-primary w-full" style="margin-top:var(--space-5);font-size:var(--text-base)">
+          Proceed to Checkout
+        </button>
+
+        <div class="escrow-note">
+          <strong>🔒 Buyer Protection</strong><br>
+          Your payment is held securely in escrow and only released to the seller after you confirm receipt.
+        </div>
+
+        <p id="checkout-msg" style="font-size:var(--text-sm);margin-top:var(--space-4);display:none;text-align:center"></p>
+      </div>
+    </div>
+
+    <!-- Orders section -->
+    <div id="orders-section" style="margin-top:var(--space-16);display:none">
+      <span class="section-label">History</span>
+      <h2 class="section-title mb-6" style="font-size:var(--text-2xl)">My Orders</h2>
+      <div id="orders-list" class="flex flex-col gap-4"></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brandname">Nex<span>peer</span></div>
+        <p class="footer-tagline">Saudi Arabia's marketplace for buying and selling.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Marketplace</div>
+        <div class="footer-links">
+          <a href="../index.html" class="footer-link">Browse All</a>
+          <a href="add-product.html" class="footer-link">Sell an Item</a>
+          <a href="index.html" class="footer-link">My Profile</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <div class="footer-links">
+          <a href="../contact.html" class="footer-link">Contact Us</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <div class="footer-links">
+          <a href="#" class="footer-link">Privacy Policy</a>
+          <a href="#" class="footer-link">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Nexpeer. All rights reserved.</span></div>
+  </div>
+</footer>
+
+<script type="module" src="../js/script.js"></script>
+</body>
+</html>

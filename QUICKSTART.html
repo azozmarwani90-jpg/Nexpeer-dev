@@ -1,0 +1,409 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick Start Guide - MarketHub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .guide-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: var(--spacing-xl);
+    }
+
+    .guide-section {
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .guide-section h2 {
+      border-bottom: 2px solid var(--color-primary);
+      padding-bottom: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: var(--spacing-lg);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .nav-card {
+      background-color: var(--bg-primary);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-lg);
+      text-decoration: none;
+      color: inherit;
+      transition: var(--transition);
+    }
+
+    .nav-card:hover {
+      border-color: var(--color-primary);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+    }
+
+    .nav-card-icon {
+      font-size: 2.5rem;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .nav-card-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: var(--spacing-sm);
+      color: var(--text-primary);
+    }
+
+    .nav-card-desc {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .feature-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .feature-list li {
+      padding: var(--spacing-md) 0;
+      padding-left: var(--spacing-lg);
+      position: relative;
+      color: var(--text-secondary);
+    }
+
+    .feature-list li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--color-success);
+      font-weight: 700;
+    }
+
+    .code-block {
+      background-color: var(--bg-tertiary);
+      border-left: 4px solid var(--color-primary);
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-md);
+      font-family: 'Courier New', monospace;
+      overflow-x: auto;
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .demo-info {
+      background-color: rgba(37, 99, 235, 0.05);
+      border-left: 4px solid var(--color-primary);
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--spacing-lg);
+    }
+  </style>
+</head>
+<body>
+  <div class="guide-container">
+    <!-- Header -->
+    <div style="text-align: center; margin-bottom: var(--spacing-2xl);">
+      <div style="font-size: 3rem; margin-bottom: var(--spacing-md);">🎯</div>
+      <h1>MarketHub - Quick Start Guide</h1>
+      <p style="color: var(--text-secondary);">Modern C2C Marketplace UI Prototype</p>
+    </div>
+
+    <!-- Demo Info -->
+    <div class="demo-info">
+      <strong>ℹ️ Important:</strong> This is a UI prototype only. No real backend, database, or authentication is implemented. All data shown is static and for demonstration purposes.
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="guide-section">
+      <h2>🚀 Quick Navigation</h2>
+      <div class="nav-grid">
+        <a href="index.html" class="nav-card">
+          <div class="nav-card-icon">🏠</div>
+          <div class="nav-card-title">Home</div>
+          <div class="nav-card-desc">Landing page with features and quick links</div>
+        </a>
+        <a href="user/index.html" class="nav-card">
+          <div class="nav-card-icon">👤</div>
+          <div class="nav-card-title">User Dashboard</div>
+          <div class="nav-card-desc">Seller dashboard with listings and messages</div>
+        </a>
+        <a href="admin/index.html" class="nav-card">
+          <div class="nav-card-icon">🔐</div>
+          <div class="nav-card-title">Admin Panel</div>
+          <div class="nav-card-desc">Admin dashboard for moderation and management</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- User Dashboard Guide -->
+    <div class="guide-section">
+      <h2>👤 User Dashboard Pages</h2>
+      <div class="quick-links">
+        <a href="user/index.html" class="btn btn-primary btn-sm">📊 Dashboard</a>
+        <a href="user/listings.html" class="btn btn-primary btn-sm">📦 My Listings</a>
+        <a href="user/add-product.html" class="btn btn-primary btn-sm">➕ Add Product</a>
+        <a href="user/messages.html" class="btn btn-primary btn-sm">💬 Messages</a>
+      </div>
+
+      <div style="margin-top: var(--spacing-lg);">
+        <h3>Dashboard Overview</h3>
+        <p>Main dashboard showing:</p>
+        <ul class="feature-list">
+          <li>Summary cards with key metrics</li>
+          <li>Sales performance chart (placeholder)</li>
+          <li>Recent activity timeline</li>
+          <li>Quick action buttons</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: var(--spacing-lg);">
+        <h3>My Listings</h3>
+        <p>View and manage all product listings:</p>
+        <ul class="feature-list">
+          <li>Featured products in grid layout</li>
+          <li>All listings in structured list view</li>
+          <li>Status badges (Approved/Pending)</li>
+          <li>Edit and delete functionality</li>
+          <li>Product details (price, category, date)</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: var(--spacing-lg);">
+        <h3>Add New Product</h3>
+        <p>Comprehensive product submission form with:</p>
+        <ul class="feature-list">
+          <li>Product title and category selection</li>
+          <li>Price and condition fields</li>
+          <li>Detailed description textarea</li>
+          <li>Drag-and-drop image upload UI</li>
+          <li>Location and shipping options</li>
+          <li>Form validation</li>
+          <li>Admin review notice</li>
+          <li>Helpful tips section</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: var(--spacing-lg);">
+        <h3>Messages</h3>
+        <p>Chat interface for buyer-seller communication:</p>
+        <ul class="feature-list">
+          <li>Conversation list on the left</li>
+          <li>Chat window on the right</li>
+          <li>Modern message bubble design</li>
+          <li>Online status indicators</li>
+          <li>Conversation timestamps</li>
+          <li>Search conversations</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard Guide -->
+    <div class="guide-section">
+      <h2>🔐 Admin Dashboard Pages</h2>
+      <div class="quick-links">
+        <a href="admin/index.html" class="btn btn-secondary btn-sm">📊 Dashboard</a>
+        <a href="admin/pending.html" class="btn btn-secondary btn-sm">⏳ Pending</a>
+        <a href="admin/users.html" class="btn btn-secondary btn-sm">👥 Users</a>
+        <a href="admin/reports.html" class="btn btn-secondary btn-sm">🚩 Reports</a>
+      </div>
+
+      <div style="margin-top: var(--spacing-lg);">
+        <h3>Dashboard Overview</h3>
+        <p>Admin dashboard with analytics and monitoring:</p>
+        <ul class="feature-list">
+          <li>Key metrics cards (Users, Listings, Pending, Reports)</li>
+          <li>User growth chart placeholder</li>
+          <li>Listing status distribution chart</li>
+          <li>Quick action buttons</li>
+          <li>Recent admin activity log</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: var(--spacing-lg);">
+        <h3>Pending Listings</h3>
+        <p>Review and approve/reject user submissions:</p>
+        <ul class="feature-list">
+          <li>Professional table layout</li>
+          <li>Product details (image, title, seller)</li>
+          <li>Price, category, and submission date</li>
+          <li>Green "Approve" button</li>
+          <li>Red "Reject" button</li>
+          <li>Category filtering</li>
+          <li>Pagination support</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: var(--spacing-lg);">
+        <h3>Manage Users</h3>
+        <p>User administration and moderation:</p>
+        <ul class="feature-list">
+          <li>User table with profiles</li>
+          <li>Email and status display</li>
+          <li>Active/Suspended status badges</li>
+          <li>Number of listings per user</li>
+          <li>Join date tracking</li>
+          <li>Suspend/Unsuspend buttons</li>
+          <li>Pagination with multiple users</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: var(--spacing-lg);">
+        <h3>Reports</h3>
+        <p>Handle user reports and violations:</p>
+        <ul class="feature-list">
+          <li>Activity-style list of reports</li>
+          <li>Report details and descriptions</li>
+          <li>Status indicators (Pending/Investigating/Resolved)</li>
+          <li>Reporter and content information</li>
+          <li>Action buttons for each report</li>
+          <li>Remove listing option</li>
+          <li>Detailed investigation view</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div class="guide-section">
+      <h2>✨ Key Features</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--spacing-lg);">
+        <div class="card">
+          <h3>🌓 Dark Mode Support</h3>
+          <p>Toggle button in navbar switches between light and dark themes. Your preference is automatically saved.</p>
+          <button class="btn btn-sm btn-secondary" onclick="toggleTheme()">Try Dark Mode</button>
+        </div>
+
+        <div class="card">
+          <h3>📱 Fully Responsive</h3>
+          <p>Adapts seamlessly to all screen sizes: desktop, tablet, and mobile with optimized layouts.</p>
+        </div>
+
+        <div class="card">
+          <h3>🎨 Modern Design</h3>
+          <p>Professional color scheme, smooth animations, clear hierarchy, and intuitive interactions.</p>
+        </div>
+
+        <div class="card">
+          <h3>⚡ No Dependencies</h3>
+          <p>Pure HTML, CSS, and vanilla JavaScript. No frameworks or external libraries required.</p>
+        </div>
+
+        <div class="card">
+          <h3>🔒 Trust & Safety</h3>
+          <p>Admin approval process, user reporting system, content moderation tools for secure platform.</p>
+        </div>
+
+        <div class="card">
+          <h3>📊 Professional UI</h3>
+          <p>Dashboard layouts, data tables, forms, and charts designed with modern UX principles.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Design System -->
+    <div class="guide-section">
+      <h2>🎨 Design System</h2>
+      
+      <div style="margin-bottom: var(--spacing-lg);">
+        <h3>Color Palette</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--spacing-md);">
+          <div style="padding: var(--spacing-lg); background-color: #2563eb; color: white; border-radius: var(--radius-lg); text-align: center;">
+            <strong>Primary</strong><br>#2563eb
+          </div>
+          <div style="padding: var(--spacing-lg); background-color: #10b981; color: white; border-radius: var(--radius-lg); text-align: center;">
+            <strong>Success</strong><br>#10b981
+          </div>
+          <div style="padding: var(--spacing-lg); background-color: #f59e0b; color: white; border-radius: var(--radius-lg); text-align: center;">
+            <strong>Warning</strong><br>#f59e0b
+          </div>
+          <div style="padding: var(--spacing-lg); background-color: #ef4444; color: white; border-radius: var(--radius-lg); text-align: center;">
+            <strong>Danger</strong><br>#ef4444
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3>Components Used</h3>
+        <ul class="feature-list">
+          <li>Summary cards with icons and metrics</li>
+          <li>Product grid and list layouts</li>
+          <li>Professional data tables</li>
+          <li>Modern forms with validation</li>
+          <li>Chat bubble interface</li>
+          <li>Status badges and indicators</li>
+          <li>Navigation sidebar and navbar</li>
+          <li>Activity timelines</li>
+          <li>Smooth animations and transitions</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="guide-section">
+      <h2>💡 Helpful Tips</h2>
+      <ul class="feature-list">
+        <li><strong>Dark Mode:</strong> Click the 🌙 button in the navbar to toggle themes</li>
+        <li><strong>Navigation:</strong> Use sidebar to navigate between sections</li>
+        <li><strong>Responsive:</strong> Resize your browser to see responsive design in action</li>
+        <li><strong>Dummy Data:</strong> All data shown is static - no real backend</li>
+        <li><strong>Forms:</strong> Try filling out the "Add Product" form to see validation</li>
+        <li><strong>Chat:</strong> Send a message in the Messages page to see simulated response</li>
+        <li><strong>Buttons:</strong> Approve/Reject/Delete buttons show confirmation alerts</li>
+        <li><strong>Search:</strong> Search bars are UI only (no actual filtering)</li>
+      </ul>
+    </div>
+
+    <!-- File Structure -->
+    <div class="guide-section">
+      <h2>📁 File Structure</h2>
+      <div class="code-block">
+c2c_marketplace/
+├── index.html                 ← Landing page
+├── README.md                  ← Full documentation
+├── QUICKSTART.html           ← This file
+├── css/
+│   └── styles.css            ← All styling (1400+ lines)
+├── js/
+│   └── script.js             ← Interactions & dark mode
+├── user/
+│   ├── index.html           ← Dashboard overview
+│   ├── listings.html        ← My Listings
+│   ├── add-product.html     ← Product form
+│   └── messages.html        ← Chat interface
+└── admin/
+    ├── index.html           ← Admin dashboard
+    ├── pending.html         ← Pending listings
+    ├── users.html          ← Manage users
+    └── reports.html        ← Handle reports
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align: center; margin-top: var(--spacing-2xl); padding-top: var(--spacing-xl); border-top: 1px solid var(--border-color); color: var(--text-secondary);">
+      <p>MarketHub UI Prototype | Design Only | No Backend</p>
+      <div class="quick-links" style="justify-content: center; margin-top: var(--spacing-lg);">
+        <a href="index.html" class="btn btn-primary btn-sm">Home</a>
+        <a href="README.md" class="btn btn-secondary btn-sm" onclick="return false;">Documentation</a>
+        <button class="btn btn-secondary btn-sm" id="darkModeBtn" style="cursor: pointer;">🌙 Dark Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script>
+    // Override dark mode button for this page
+    const btn = document.getElementById('darkModeBtn');
+    if (btn) {
+      btn.addEventListener('click', toggleTheme);
+    }
+  </script>
+</body>
+</html>

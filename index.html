@@ -1,0 +1,467 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexpeer — Buy &amp; Sell in Saudi Arabia</title>
+  <meta name="description" content="Saudi Arabia's modern marketplace for buying and selling phones, cars, furniture, electronics and more.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+
+    <!-- Logo -->
+    <a href="index.html" class="navbar-logo">
+      <div class="navbar-logo-icon">N</div>
+      <span class="navbar-logo-text">Nex<span>peer</span></span>
+    </a>
+
+    <!-- Search -->
+    <div class="navbar-search">
+      <svg class="navbar-search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" placeholder="Search for anything…" aria-label="Search">
+    </div>
+
+    <!-- Nav Links -->
+    <nav class="navbar-nav">
+      <a href="index.html" class="active">Explore</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <!-- Actions -->
+    <div class="navbar-actions">
+      <button class="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme"></button>
+
+      <a href="user/messages.html" class="icon-btn" aria-label="Messages">
+        <span class="badge-dot" style="display:none"></span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </a>
+
+      <a href="user/index.html" class="user-avatar-btn">
+        <img src="" width="28" height="28" class="avatar" style="border-radius:50%" alt="Avatar" data-auth-avatar>
+        <span data-auth-name>Login</span>
+      </a>
+
+      <a href="user/add-product.html" class="btn btn-accent btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Sell
+      </a>
+
+      <button class="mobile-menu-btn" aria-label="Menu">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" role="dialog" aria-modal="true">
+  <div class="mobile-menu-panel">
+    <button class="mobile-menu-close" aria-label="Close">✕</button>
+    <div class="mobile-nav-links">
+      <a href="index.html">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Explore
+      </a>
+      <a href="user/add-product.html">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Sell an Item
+      </a>
+      <a href="user/messages.html">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Messages
+      </a>
+      <a href="user/index.html">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Profile
+      </a>
+      <a href="contact.html">Contact</a>
+      <hr class="divider">
+      <a href="#" data-logout data-login-only style="display:none" class="text-danger">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </a>
+      <div class="flex items-center justify-between" style="padding: 8px 12px;">
+        <span style="font-size:var(--text-sm);font-weight:500;color:var(--text-secondary)">Dark Mode</span>
+        <button class="theme-toggle" aria-label="Toggle dark mode"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     HERO PROMOTIONAL SLIDER
+══════════════════════════════════════════ -->
+<section class="hero-slider" aria-label="Featured Promotions">
+  <div class="hero-slides-outer">
+    <div class="hero-slides">
+
+      <!-- Slide 1 — Electronics Deals -->
+      <div class="hero-slide active" aria-label="Best Deals on Electronics">
+        <div class="hero-slide-bg" style="background-image:url('https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1600&q=85&auto=format&fit=crop')"></div>
+        <div class="hero-slide-overlay hero-overlay-blue"></div>
+        <div class="container">
+          <div class="hero-slide-content">
+            <span class="hero-slide-eyebrow">&#128293; Limited Time</span>
+            <h2 class="hero-slide-title">Best Deals on<br><span>Electronics</span></h2>
+            <p class="hero-slide-sub">Up to 30% Off &mdash; Phones, Laptops &amp; More</p>
+            <a href="#products" class="btn hero-cta-btn">
+              Browse Deals
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2 — Cars -->
+      <div class="hero-slide" aria-label="Used Cars in Saudi Arabia">
+        <div class="hero-slide-bg" style="background-image:url('https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=1600&q=85&auto=format&fit=crop')"></div>
+        <div class="hero-slide-overlay hero-overlay-dark"></div>
+        <div class="container">
+          <div class="hero-slide-content">
+            <span class="hero-slide-eyebrow">&#128205; Riyadh</span>
+            <h2 class="hero-slide-title">Used Cars in<br><span>Saudi Arabia</span></h2>
+            <p class="hero-slide-sub">Great prices near you &mdash; 3,200+ verified listings</p>
+            <a href="#products" class="btn hero-cta-btn">
+              Explore Cars
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3 — Gaming -->
+      <div class="hero-slide" aria-label="Gaming and Consoles">
+        <div class="hero-slide-bg" style="background-image:url('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1600&q=85&auto=format&fit=crop')"></div>
+        <div class="hero-slide-overlay hero-overlay-purple"></div>
+        <div class="container">
+          <div class="hero-slide-content">
+            <span class="hero-slide-eyebrow">&#127918; Gaming</span>
+            <h2 class="hero-slide-title">Gaming &amp;<br><span>Consoles</span></h2>
+            <p class="hero-slide-sub">Latest &amp; Pre-owned &mdash; PS5, Xbox &amp; Nintendo</p>
+            <a href="#products" class="btn hero-cta-btn">
+              Shop Now
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.hero-slides -->
+
+    <!-- Arrow Controls -->
+    <button class="hero-prev" aria-label="Previous slide">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="hero-next" aria-label="Next slide">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+
+    <!-- Dot Navigation -->
+    <div class="hero-dots" role="tablist" aria-label="Slide indicator">
+      <button class="hero-dot active" role="tab" aria-label="Slide 1 of 3"></button>
+      <button class="hero-dot" role="tab" aria-label="Slide 2 of 3"></button>
+      <button class="hero-dot" role="tab" aria-label="Slide 3 of 3"></button>
+    </div>
+
+  </div><!-- /.hero-slides-outer -->
+</section>
+
+<!-- ══════════════════════════════════════════
+     HERO SEARCH BAR
+══════════════════════════════════════════ -->
+<div class="hero-search-section">
+  <div class="container">
+    <div class="hero-search-box">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="hero-search" placeholder="Search phones, cars, furniture&hellip;" aria-label="Search listings">
+      <div class="hero-search-location">📍 All Cities</div>
+      <button class="hero-search-btn">Search</button>
+    </div>
+    <div class="hero-tags">
+      <span style="font-size:var(--text-xs);color:var(--text-muted);font-weight:600">Trending:</span>
+      <a href="#products" class="hero-tag">&#128241; iPhone 15</a>
+      <a href="#products" class="hero-tag">&#127918; PlayStation 5</a>
+      <a href="#products" class="hero-tag">&#128663; Toyota Camry</a>
+      <a href="#products" class="hero-tag">&#128187; MacBook</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PROMO BANNERS
+══════════════════════════════════════════ -->
+<section class="promo-banners-section">
+  <div class="container">
+    <div class="promo-banners">
+
+      <a href="user/add-product.html" class="promo-banner-card promo-blue">
+        <div class="promo-icon">&#127873;</div>
+        <div class="promo-text">
+          <div class="promo-title">Free Listings</div>
+          <div class="promo-sub">New users list for free &mdash; no fees</div>
+        </div>
+        <span class="promo-arrow">&#8594;</span>
+      </a>
+
+      <a href="#products" class="promo-banner-card promo-green">
+        <div class="promo-icon">&#11088;</div>
+        <div class="promo-text">
+          <div class="promo-title">Top Rated Sellers</div>
+          <div class="promo-sub">Verified &amp; trusted community</div>
+        </div>
+        <span class="promo-arrow">&#8594;</span>
+      </a>
+
+      <a href="contact.html" class="promo-banner-card promo-orange">
+        <div class="promo-icon">&#128274;</div>
+        <div class="promo-text">
+          <div class="promo-title">Secure &amp; Verified</div>
+          <div class="promo-sub">All sellers are reviewed</div>
+        </div>
+        <span class="promo-arrow">&#8594;</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     CATEGORIES
+══════════════════════════════════════════ -->
+<section class="categories-section" id="categories">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Browse by Category</span>
+      <h2 class="section-title">What are you looking for?</h2>
+      <p class="section-subtitle">Cars, phones, furniture, gaming &amp; more &mdash; find it all from verified sellers near you.</p>
+    </div>
+
+      <div class="categories-grid" id="categories-grid">
+        <!-- Populated dynamically -->
+        <a href="#products" class="category-card" onclick="filterByCategory('Cars')">
+          <div class="cat-icon">🚗</div><span class="cat-label">Cars</span><span class="cat-count">Browse</span>
+        </a>
+        <a href="#products" class="category-card" onclick="filterByCategory('Electronics')">
+          <div class="cat-icon">💻</div><span class="cat-label">Electronics</span><span class="cat-count">Browse</span>
+        </a>
+        <a href="#products" class="category-card" onclick="filterByCategory('Mobiles')">
+          <div class="cat-icon">📱</div><span class="cat-label">Mobiles</span><span class="cat-count">Browse</span>
+        </a>
+        <a href="#products" class="category-card" onclick="filterByCategory('Gaming')">
+          <div class="cat-icon">🎮</div><span class="cat-label">Gaming</span><span class="cat-count">Browse</span>
+        </a>
+        <a href="#products" class="category-card" onclick="filterByCategory('Home & Living')">
+          <div class="cat-icon">🛋</div><span class="cat-label">Home &amp; Living</span><span class="cat-count">Browse</span>
+        </a>
+        <a href="#products" class="category-card" onclick="filterByCategory('Fashion')">
+          <div class="cat-icon">👗</div><span class="cat-label">Fashion</span><span class="cat-count">Browse</span>
+        </a>
+        <a href="#products" class="category-card" onclick="filterByCategory('Books')">
+          <div class="cat-icon">📚</div><span class="cat-label">Books</span><span class="cat-count">Browse</span>
+        </a>
+        <a href="#products" class="category-card" onclick="filterByCategory('Sports')">
+          <div class="cat-icon">⚽</div><span class="cat-label">Sports</span><span class="cat-count">Browse</span>
+        </a>
+      </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     TRENDING / HOT DEALS
+══════════════════════════════════════════ -->
+<section class="trending-section">
+  <div class="container">
+    <div class="trending-header">
+      <div class="trending-label-wrap">
+        <span class="trending-fire">&#128293;</span>
+        <span class="trending-title">Trending in Riyadh</span>
+      </div>
+      <a href="#products" class="see-all-link">View All &rarr;</a>
+    </div>
+    <div class="trending-scroll" id="trending-scroll">
+      <!-- Rendered dynamically by JavaScript -->
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FILTER BAR
+══════════════════════════════════════════ -->
+<div class="filter-section" id="products">
+  <div class="container">
+    <div class="filter-bar">
+
+      <div class="filter-group">
+        <span class="filter-label">Category</span>
+        <select class="filter-select" data-filter="category" aria-label="Category">
+          <option value="">All Categories</option>
+          <option value="Mobiles">Mobiles</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Gaming">Gaming</option>
+          <option value="Cars">Cars</option>
+          <option value="Home &amp; Living">Home &amp; Living</option>
+          <option value="Fashion">Fashion</option>
+          <option value="Books">Books</option>
+          <option value="Sports">Sports</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="filter-divider"></div>
+
+      <div class="filter-group">
+        <span class="filter-label">Price</span>
+        <select class="filter-select" data-filter="price" aria-label="Price range">
+          <option value="">Any Price</option>
+          <option value="under500">Under SAR 500</option>
+          <option value="500-2000">SAR 500 – 2,000</option>
+          <option value="2000-5000">SAR 2,000 – 5,000</option>
+          <option value="over5000">Over SAR 5,000</option>
+        </select>
+      </div>
+
+      <div class="filter-divider"></div>
+
+      <div class="filter-group">
+        <span class="filter-label">Location</span>
+        <select class="filter-select" data-filter="location" aria-label="Location">
+          <option value="">Anywhere in KSA</option>
+          <option value="Riyadh">Riyadh</option>
+          <option value="Jeddah">Jeddah</option>
+          <option value="Makkah">Makkah</option>
+          <option value="Madinah">Madinah</option>
+          <option value="Dammam">Dammam</option>
+          <option value="Khobar">Khobar</option>
+          <option value="Tabuk">Tabuk</option>
+          <option value="Abha">Abha</option>
+          <option value="Yanbu">Yanbu</option>
+          <option value="Taif">Taif</option>
+        </select>
+      </div>
+
+      <div class="filter-divider"></div>
+
+      <div class="filter-group">
+        <span class="filter-label">Sort</span>
+        <select class="filter-select" data-filter="sort" aria-label="Sort by">
+          <option value="">Newest First</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+
+      <button class="filter-clear-btn" id="clearFilters" aria-label="Clear all filters">✕ Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PRODUCTS GRID
+══════════════════════════════════════════ -->
+<section class="products-section">
+  <div class="container">
+
+    <div class="products-header">
+      <div>
+        <span class="section-label">&#128293; Hot Deals Today</span>
+        <h2 class="section-title" style="font-size:var(--text-2xl)">Latest Listings</h2>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <span class="tag active" data-default>All</span>
+        <span class="tag">&#10003; Verified</span>
+        <span class="tag">New</span>
+        <span class="tag">Under SAR 500</span>
+        <span class="tag">&#11088; Featured</span>
+      </div>
+    </div>
+
+    <div class="products-grid" id="products-grid" data-base-path="">
+      <!-- Loaded dynamically from Supabase -->
+    </div>
+
+    <!-- Load More -->
+    <div class="load-more-wrap" id="load-more-wrap" style="display:none">
+      <button class="btn btn-outline btn-lg" id="load-more-btn">
+        Load More Listings
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+
+      <div>
+        <div class="footer-brandname">Nex<span>peer</span></div>
+        <p class="footer-tagline">Saudi Arabia's marketplace for buying and selling. Phones, cars, furniture &amp; more from verified local sellers.</p>
+        <div class="footer-socials">
+          <a href="#" class="footer-social" aria-label="Instagram">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+          </a>
+          <a href="#" class="footer-social" aria-label="Twitter/X">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+          </a>
+          <a href="#" class="footer-social" aria-label="LinkedIn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Marketplace</div>
+        <div class="footer-links">
+          <a href="index.html" class="footer-link">Browse Listings</a>
+          <a href="user/add-product.html" class="footer-link">Sell an Item</a>
+          <a href="#categories" class="footer-link">Categories</a>
+          <a href="user/index.html" class="footer-link">My Profile</a>
+          <a href="user/messages.html" class="footer-link">Messages</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Company</div>
+        <div class="footer-links">
+          <a href="contact.html" class="footer-link">Contact Us</a>
+          <a href="contact.html" class="footer-link">Contact</a>
+          <a href="#" class="footer-link">Press</a>
+          <a href="#" class="footer-link">Careers</a>
+          <a href="#" class="footer-link">Blog</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <div class="footer-links">
+          <a href="#" class="footer-link">Privacy Policy</a>
+          <a href="#" class="footer-link">Terms of Service</a>
+          <a href="#" class="footer-link">Cookie Policy</a>
+          <a href="#" class="footer-link">Trust & Safety</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Nexpeer. All rights reserved.</span>
+      <span>Crafted with care · Built for trust</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="js/script.js"></script>
+</body>
+</html>

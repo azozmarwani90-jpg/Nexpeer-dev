@@ -1,0 +1,104 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pending Listings - Admin - C2C Marketplace</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div class="container admin">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🔐</div>
+        <div class="sidebar-brand">
+          <h3>Admin Panel</h3>
+          <p>MarketHub</p>
+        </div>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="index.html">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a></li>
+        <li><a href="users.html">
+          <span class="icon">👥</span>
+          <span>Manage Users</span>
+        </a></li>
+        <li><a href="pending.html" class="active">
+          <span class="icon">⏳</span>
+          <span>Pending Listings</span>
+        </a></li>
+        <li><a href="approved.html">
+          <span class="icon">✅</span>
+          <span>Approved Listings</span>
+        </a></li>
+        <li><a href="reports.html">
+          <span class="icon">🚩</span>
+          <span>Analytics Reports</span>
+        </a></li>
+        <li><a href="categories.html">
+          <span class="icon">📂</span>
+          <span>Categories</span>
+        </a></li>
+        <li><a href="#">
+          <span class="icon">⚙️</span>
+          <span>Settings</span>
+        </a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" data-logout>
+          <span class="icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <!-- NAVBAR -->
+      <nav class="navbar">
+        <div class="navbar-left">
+          <div class="navbar-search">
+            <input type="text" class="search-input" placeholder="Search listings...">
+          </div>
+        </div>
+        <div class="navbar-right">
+          <button class="navbar-icon-btn relative">
+            🔔
+            <span class="notification-badge">5</span>
+          </button>
+          <button class="navbar-icon-btn" id="darkModeBtn">🌙</button>
+          <div class="navbar-user">
+            <div class="user-avatar">🔐</div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- PAGE WRAPPER -->
+      <div class="page-wrapper">
+        <div class="page-header">
+          <div>
+            <h1>Pending Listings for Review</h1>
+            <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem;"><span id="pending-count">0</span> listings awaiting approval</p>
+          </div>
+          <div style="display: flex; gap: var(--spacing-md);">
+            <select class="form-select" style="width: 200px;">
+              <option value="">Filter by Category</option>
+              <option value="electronics">Electronics</option>
+              <option value="fashion">Fashion</option>
+              <option value="furniture">Furniture</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PENDING CARDS GRID -->
+        <div id="pending-grid" class="pending-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/script.js"></script>
+</body>
+</html>

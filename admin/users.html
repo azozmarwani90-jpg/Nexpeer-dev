@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users - Admin - C2C Marketplace</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div class="container admin">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🔐</div>
+        <div class="sidebar-brand">
+          <h3>Admin Panel</h3>
+          <p>MarketHub</p>
+        </div>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="index.html">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a></li>
+        <li><a href="users.html" class="active">
+          <span class="icon">👥</span>
+          <span>Manage Users</span>
+        </a></li>
+        <li><a href="pending.html">
+          <span class="icon">⏳</span>
+          <span>Pending Listings</span>
+        </a></li>
+        <li><a href="approved.html">
+          <span class="icon">✅</span>
+          <span>Approved Listings</span>
+        </a></li>
+        <li><a href="reports.html">
+          <span class="icon">🚩</span>
+          <span>Analytics Reports</span>
+        </a></li>
+        <li><a href="categories.html">
+          <span class="icon">📂</span>
+          <span>Categories</span>
+        </a></li>
+        <li><a href="#">
+          <span class="icon">⚙️</span>
+          <span>Settings</span>
+        </a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" data-logout>
+          <span class="icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <!-- NAVBAR -->
+      <nav class="navbar">
+        <div class="navbar-left">
+          <div class="navbar-search">
+            <input type="text" class="search-input" placeholder="Search users by name or email...">
+          </div>
+        </div>
+        <div class="navbar-right">
+          <button class="navbar-icon-btn relative">
+            🔔
+            <span class="notification-badge">5</span>
+          </button>
+          <button class="navbar-icon-btn" id="darkModeBtn">🌙</button>
+          <div class="navbar-user">
+            <div class="user-avatar">🔐</div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- PAGE WRAPPER -->
+      <div class="page-wrapper">
+        <div class="page-header">
+          <div>
+            <h1>Manage Users</h1>
+            <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem;">Total: <span id="users-count">0</span> users</p>
+          </div>
+          <div style="display: flex; gap: var(--spacing-md);">
+            <select class="form-select" style="width: 180px;">
+              <option value="">Filter Status</option>
+              <option value="active">Active Only</option>
+              <option value="suspended">Suspended Only</option>
+              <option value="all">All Users</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="card">
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Avatar</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                  <th>Listings</th>
+                  <th>Joined</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-secondary)">Loading users…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PAGINATION -->
+        <div style="display: flex; justify-content: center; gap: var(--spacing-md); margin-top: var(--spacing-lg);">
+          <button class="btn btn-secondary">← Previous</button>
+          <span style="display: flex; align-items: center; color: var(--text-secondary);">Page 1 of 108</span>
+          <button class="btn btn-secondary">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/script.js"></script>
+</body>
+</html>
