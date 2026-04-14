@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: nexpeer
+    runtime: static
+    buildCommand: >
+      echo "window.ENV={SUPABASE_URL:'$VITE_SUPABASE_URL',SUPABASE_KEY:'$VITE_SUPABASE_KEY'};" > js/env.js
+    staticPublishPath: .
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

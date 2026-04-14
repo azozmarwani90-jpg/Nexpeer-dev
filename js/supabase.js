@@ -5,8 +5,19 @@
    ============================================================ */
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
 
-const SUPABASE_URL = 'https://mvxaocebjvrlszcevqir.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12eGFvY2VianZybHN6Y2V2cWlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MTYxNDksImV4cCI6MjA5MTM5MjE0OX0.XnI_C6CqYms2kbxo-63qLAyWutwf97wCgaxEQnvwiS4';
+// Read from window.ENV (set by js/env.js before this module loads).
+// Render's build command overwrites js/env.js with real env vars:
+//   echo "window.ENV={SUPABASE_URL:'$VITE_SUPABASE_URL',SUPABASE_KEY:'$VITE_SUPABASE_KEY'};" > js/env.js
+const SUPABASE_URL = window.ENV?.SUPABASE_URL;
+const SUPABASE_KEY = window.ENV?.SUPABASE_KEY;
+
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+  console.error('Missing Supabase environment variables — check js/env.js or Render env vars.');
+}
+
+// Export so other modules can import instead of hardcoding.
+export const BASE_URL  = SUPABASE_URL;
+export const ANON_KEY  = SUPABASE_KEY;
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
