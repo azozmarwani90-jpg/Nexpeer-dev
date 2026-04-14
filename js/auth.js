@@ -56,18 +56,21 @@ export const Auth = {
 
   async _fetchProfile(uid) {
     try {
-      // Select only id+role first — guard against missing columns in public.users
-      const { data, error } = await supabase
-        .from('users')
-        .select('id, role, name, email, avatar_url, about, rating, sales_count, created_at')
-        .eq('id', uid)
-        .maybeSingle();
-      if (error) {
-        console.error('_fetchProfile Supabase error:', error.code, error.message);
-        return null;
-      }
-      console.log('_fetchProfile result:', data);
-      return data;
+      const BASE = 'https://mvxaocebjvrlszcevqir.supabase.co';
+      const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12eGFvY2VianZybHN6Y2V2cWlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MTYxNDksImV4cCI6MjA5MTM5MjE0OX0.XnI_C6CqYms2kbxo-63qLAyWutwf97wCgaxEQnvwiS4';
+      const tokenKey = Object.keys(localStorage).find(k => k.includes('auth-token'));
+      const tokenRaw = tokenKey ? localStorage.getItem(tokenKey) : null;
+      const accessToken = tokenRaw ? JSON.parse(tokenRaw)?.access_token : null;
+      if (!accessToken) { console.error('_fetchProfile: no access token'); return null; }
+
+      const res = await fetch(
+        `${BASE}/rest/v1/users?id=eq.${encodeURIComponent(uid)}&select=id,role,name,email,avatar_url,about,rating,sales_count,created_at&limit=1`,
+        { headers: { 'apikey': ANON, 'Authorization': `Bearer ${accessToken}` } }
+      );
+      if (!res.ok) { console.error('_fetchProfile failed:', res.status, await res.text()); return null; }
+      const rows = await res.json();
+      console.log('_fetchProfile result:', rows?.[0]);
+      return rows?.[0] || null;
     } catch (err) {
       console.error('_fetchProfile exception:', err);
       return null;

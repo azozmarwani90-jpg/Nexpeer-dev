@@ -496,6 +496,74 @@ async function initProductPage() {
     });
   }
 
+  // ── Offer & Cart buttons ──────────────────────────────────────
+  const offerBtn    = document.getElementById('pd-offer-btn');
+  const cartBtn     = document.getElementById('pd-cart-btn');
+  const offerModal  = document.getElementById('offer-modal');
+  const offerPriceEl = document.getElementById('offer-listed-price');
+  const isOwnListing = Auth.getUser()?.id === product.seller_id;
+
+  if (isOwnListing) {
+    if (offerBtn) offerBtn.style.display = 'none';
+    if (cartBtn)  cartBtn.style.display  = 'none';
+  }
+  if (offerPriceEl) offerPriceEl.textContent = formatPrice(product.price);
+
+  if (offerBtn) {
+    offerBtn.addEventListener('click', () => {
+      const p = Auth.getProfile();
+      if (!p) { AuthModal.open('login'); return; }
+      if (isOwnListing) { showToast("You can't make an offer on your own listing.", 'warning'); return; }
+      offerModal?.classList.add('open');
+    });
+  }
+  document.getElementById('offer-cancel-btn')?.addEventListener('click', () => offerModal?.classList.remove('open'));
+  offerModal?.addEventListener('click', e => { if (e.target === offerModal) offerModal.classList.remove('open'); });
+
+  document.getElementById('offer-submit-btn')?.addEventListener('click', async () => {
+    const p = Auth.getProfile();
+    if (!p) { AuthModal.open('login'); return; }
+    const amount = parseFloat(document.getElementById('offer-amount-input')?.value);
+    if (!amount || amount <= 0) { showToast('Please enter a valid offer amount.', 'warning'); return; }
+    const submitBtn = document.getElementById('offer-submit-btn');
+    submitBtn.disabled = true; submitBtn.textContent = 'Sending…';
+    const result = await DB.offers.send({
+      productId: product.id, buyerId: p.id, sellerId: product.seller_id,
+      amount, note: document.getElementById('offer-note-input')?.value || '',
+      buyerName: p.name || p.email, buyerEmail: p.email || '',
+      sellerName: seller?.name || seller?.email || 'Seller', sellerEmail: seller?.email || '',
+    });
+    submitBtn.disabled = false; submitBtn.textContent = 'Send Offer';
+    if (result) {
+      offerModal?.classList.remove('open');
+      if (document.getElementById('offer-amount-input')) document.getElementById('offer-amount-input').value = '';
+      if (document.getElementById('offer-note-input')) document.getElementById('offer-note-input').value = '';
+      showToast('Offer sent! The seller will respond soon.', 'success');
+    } else {
+      showToast('Failed to send offer. Please try again.', 'error');
+    }
+  });
+
+  if (cartBtn) {
+    cartBtn.addEventListener('click', async () => {
+      const p = Auth.getProfile();
+      if (!p) { AuthModal.open('login'); return; }
+      if (isOwnListing) { showToast("You can't add your own listing to cart.", 'warning'); return; }
+      const orig = cartBtn.textContent;
+      cartBtn.disabled = true; cartBtn.textContent = 'Adding…';
+      const result = await DB.cart.add(p.id, product.id, p.name || p.email, p.email || '');
+      cartBtn.disabled = false;
+      if (result !== undefined && result !== null) {
+        cartBtn.textContent = '✓ Added to Cart';
+        cartBtn.style.cssText = 'background:var(--success,#22c55e);color:#fff;border:none;cursor:default';
+        showToast('Added to cart!', 'success');
+      } else {
+        cartBtn.textContent = orig;
+        showToast('Already in your cart.', 'info');
+      }
+    });
+  }
+
   // Load reviews
   if (seller) {
     const reviews = await DB.reviews.getBySeller(seller.id);
@@ -519,276 +587,6 @@ async function initProductPage() {
 
   // Page title
   document.title = product.title + ' — Nexpeer';
-
-  // ── Cart & Offer buttons (only shown when logged-in && not the seller) ──
-  const currentUser = Auth.getProfile();
-  const isSeller    = currentUser && currentUser.id === product.seller_id;
-
-  if (currentUser && !isSeller && product.status === 'approved') {
-    // Add to Cart
-    const cartBtn = document.getElementById('pd-cart-btn');
-    if (cartBtn) {
-      cartBtn.style.display = '';
-      cartBtn.addEventListener('click', async () => {
-        cartBtn.disabled = true;
-        cartBtn.textContent = 'Adding…';
-        const ok = await DB.cart.add(currentUser.id, product.id, 1);
-        if (ok) {
-          showToast('Added to cart!', 'success');
-          cartBtn.textContent = '✓ In Cart';
-          // Update cart badge count
-          updateCartBadge(currentUser.id);
-        } else {
-          showToast('Could not add to cart. Please try again.', 'error');
-          cartBtn.disabled = false;
-          cartBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Add to Cart`;
-        }
-      });
-    }
-
-    // Make an Offer
-    const offerSection = document.getElementById('pd-offer-section');
-    const offerToggle  = document.getElementById('pd-offer-toggle');
-    const offerPanel   = document.getElementById('pd-offer-panel');
-    const offerSubmit  = document.getElementById('pd-offer-submit');
-    const offerCancel  = document.getElementById('pd-offer-cancel');
-    const offerMsg     = document.getElementById('pd-offer-msg');
-    if (offerSection) {
-      offerSection.style.display  = '';
-      offerToggle?.addEventListener('click', () => {
-        const open = offerPanel.style.display !== 'none';
-        offerPanel.style.display = open ? 'none' : '';
-        offerToggle.textContent  = open ? '💰 Make an Offer' : '✕ Close Offer';
-      });
-      offerCancel?.addEventListener('click', () => {
-        offerPanel.style.display = 'none';
-        offerToggle.textContent  = '💰 Make an Offer';
-      });
-      offerSubmit?.addEventListener('click', async () => {
-        const amount = Number(document.getElementById('pd-offer-amount')?.value);
-        const note   = document.getElementById('pd-offer-note')?.value || '';
-        if (!amount || amount <= 0) { showOfferMsg(offerMsg, 'Please enter a valid offer amount.', 'error'); return; }
-        offerSubmit.disabled     = true;
-        offerSubmit.textContent  = 'Sending…';
-        const result = await DB.offers.submit({ productId: product.id, buyerId: currentUser.id, amount, note });
-        if (result) {
-          showOfferMsg(offerMsg, '✅ Offer sent! The seller will be notified.', 'success');
-          offerSubmit.textContent = 'Sent!';
-          setTimeout(() => {
-            offerPanel.style.display = 'none';
-            offerToggle.textContent  = '💰 Make an Offer';
-            offerSubmit.disabled     = false;
-            offerSubmit.textContent  = 'Send Offer';
-            offerMsg.style.display   = 'none';
-          }, 2500);
-        } else {
-          showOfferMsg(offerMsg, '❌ Could not send offer. Please try again.', 'error');
-          offerSubmit.disabled    = false;
-          offerSubmit.textContent = 'Send Offer';
-        }
-      });
-    }
-  }
-}
-
-function showOfferMsg(el, text, type) {
-  if (!el) return;
-  el.textContent   = text;
-  el.style.display = '';
-  el.style.color   = type === 'error' ? 'var(--error)' : 'var(--success)';
-}
-
-function showOfferMsg(el, text, type) {
-  if (!el) return;
-  el.textContent   = text;
-  el.style.display = '';
-  el.style.color   = type === 'error' ? 'var(--error)' : 'var(--success)';
-}
-
-/* ════════════════════════════════════════════════════════════
-   CART BADGE HELPER  (usable from any page)
-════════════════════════════════════════════════════════════ */
-async function updateCartBadge(userId) {
-  const count = await DB.cart.count(userId);
-  const cartBtn   = document.getElementById('navbar-cart-btn');
-  const cartBadge = document.getElementById('cart-badge');
-  if (cartBtn) cartBtn.style.display = '';
-  if (cartBadge) {
-    if (count > 0) {
-      cartBadge.style.display = '';
-      cartBadge.textContent   = count > 9 ? '9+' : String(count);
-    } else {
-      cartBadge.style.display = 'none';
-    }
-  }
-}
-
-/* ════════════════════════════════════════════════════════════
-   CART PAGE
-════════════════════════════════════════════════════════════ */
-async function initCart() {
-  if (!document.getElementById('cart-loading')) return;
-
-  const profile = Auth.getProfile();
-  if (!profile) {
-    document.getElementById('cart-loading').style.display = 'none';
-    document.getElementById('cart-empty').style.display   = '';
-    document.getElementById('cart-empty').innerHTML = `
-      <div class="empty-cart-icon">🔒</div>
-      <h2 style="font-size:var(--text-2xl);font-weight:700;margin-bottom:var(--space-2)">Please log in</h2>
-      <p style="color:var(--text-muted);margin-bottom:var(--space-6)">You need to be logged in to view your cart.</p>
-      <button class="btn btn-primary" onclick="AuthModal.open('login')">Log In</button>`;
-    return;
-  }
-
-  const [cartItems, orders] = await Promise.all([
-    DB.cart.getItems(profile.id),
-    DB.orders.getByBuyer(profile.id),
-  ]);
-
-  document.getElementById('cart-loading').style.display = 'none';
-
-  // ── Render cart items ──
-  if (cartItems.length === 0) {
-    document.getElementById('cart-empty').style.display = '';
-  } else {
-    document.getElementById('cart-content').style.display = '';
-    const list = document.getElementById('cart-items-list');
-    const countEl = document.getElementById('cart-count');
-    if (countEl) countEl.textContent = `(${cartItems.length} item${cartItems.length !== 1 ? 's' : ''})`;
-
-    function renderCartItems(items) {
-      list.innerHTML = items.map(ci => {
-        const p    = ci.product || {};
-        const img  = p.images?.[0]?.image_url || 'https://placehold.co/90x90?text=Item';
-        const name = escapeHtml(p.title || 'Unknown item');
-        const meta = [p.condition, p.category?.name, p.location].filter(Boolean).map(escapeHtml).join(' · ');
-        const price = formatPrice(p.price || 0);
-        const isUnavailable = p.status && p.status !== 'approved';
-        return `
-          <div class="cart-item" id="cart-item-${escapeHtml(ci.product_id)}" ${isUnavailable ? 'style="opacity:.6"' : ''}>
-            <img class="cart-item-img" src="${escapeHtml(img)}" alt="${name}"
-                 onerror="this.src='https://placehold.co/90x90?text=Item'">
-            <div class="cart-item-info">
-              <div class="cart-item-title">
-                <a href="../product-details.html?id=${escapeHtml(ci.product_id)}" style="color:inherit;text-decoration:none">${name}</a>
-              </div>
-              <div class="cart-item-meta">${meta}${isUnavailable ? ' &mdash; <span style="color:var(--error)">No longer available</span>' : ''}</div>
-              <div class="cart-item-price">${price}</div>
-            </div>
-            <button class="btn btn-ghost btn-sm" style="color:var(--text-muted);flex-shrink:0"
-                    onclick="removeCartItem('${escapeHtml(ci.product_id)}')">
-              ✕ Remove
-            </button>
-          </div>`;
-      }).join('');
-
-      // Summary
-      const subtotal = items.reduce((s, ci) => s + (ci.product?.price || 0) * (ci.quantity || 1), 0);
-      const sumLabel = document.getElementById('sum-items-label');
-      if (sumLabel) sumLabel.textContent = `Items (${items.length})`;
-      const sumSub  = document.getElementById('sum-subtotal');
-      if (sumSub) sumSub.textContent = formatPrice(subtotal);
-      const sumTotal = document.getElementById('sum-total');
-      if (sumTotal) sumTotal.textContent = formatPrice(subtotal);
-    }
-
-    renderCartItems(cartItems);
-
-    // Remove handler (exposed to window)
-    window.removeCartItem = async (productId) => {
-      const ok = await DB.cart.remove(profile.id, productId);
-      if (!ok) { showToast('Could not remove item.', 'error'); return; }
-      const el = document.getElementById(`cart-item-${productId}`);
-      if (el) { el.classList.add('cart-item-removed'); setTimeout(() => el.remove(), 250); }
-      const remaining = cartItems.filter(ci => ci.product_id !== productId);
-      cartItems.splice(0, cartItems.length, ...remaining);
-      if (cartItems.length === 0) {
-        document.getElementById('cart-content').style.display = 'none';
-        document.getElementById('cart-empty').style.display   = '';
-        if (countEl) countEl.textContent = '';
-      } else {
-        renderCartItems(cartItems);
-      }
-      updateCartBadge(profile.id);
-    };
-
-    // Checkout
-    const checkoutBtn = document.getElementById('checkout-btn');
-    const checkoutMsg = document.getElementById('checkout-msg');
-    if (checkoutBtn) {
-      checkoutBtn.addEventListener('click', async () => {
-        const available = cartItems.filter(ci => !ci.product || ci.product.status === 'approved');
-        if (available.length !== cartItems.length) {
-          showToast('Remove unavailable items before checking out.', 'warning');
-          return;
-        }
-        if (!confirm(`Place order for ${formatPrice(cartItems.reduce((s,ci)=>s+(ci.product?.price||0)*(ci.quantity||1),0))}? Your payment will be held in escrow until delivery.`)) return;
-
-        checkoutBtn.disabled    = true;
-        checkoutBtn.textContent = 'Processing…';
-
-        const order = await DB.orders.checkout(profile.id, cartItems);
-        if (order) {
-          showToast('Order placed! Payment held in escrow.', 'success');
-          // Re-render as empty cart + show orders
-          cartItems.length = 0;
-          document.getElementById('cart-content').style.display = 'none';
-          document.getElementById('cart-empty').style.display   = '';
-          updateCartBadge(profile.id);
-          // Show the newly placed order
-          loadOrders([order, ...orders]);
-        } else {
-          checkoutMsg.textContent   = 'Order failed. Please try again.';
-          checkoutMsg.style.display = '';
-          checkoutBtn.disabled      = false;
-          checkoutBtn.textContent   = 'Proceed to Checkout';
-        }
-      });
-    }
-  }
-
-  // ── Render past orders ──
-  function loadOrders(orderList) {
-    if (!orderList.length) return;
-    const section = document.getElementById('orders-section');
-    const ordList = document.getElementById('orders-list');
-    if (!section || !ordList) return;
-    section.style.display = '';
-
-    const statusLabel = { pending:'⏳ Pending', confirmed:'✅ Confirmed', shipped:'🚚 Shipped', delivered:'📦 Delivered', cancelled:'❌ Cancelled' };
-    const escrowLabel = { held:'🔒 Payment Held', released:'💸 Released to Seller', refunded:'↩ Refunded' };
-
-    ordList.innerHTML = orderList.map(o => {
-      const items  = o.items || [];
-      const esc    = Array.isArray(o.escrow) ? o.escrow[0] : o.escrow;
-      const thumb  = items[0]?.product?.images?.[0]?.image_url;
-      return `
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:var(--space-5)">
-          <div class="flex items-center gap-3 mb-4 flex-wrap">
-            ${thumb ? `<img src="${escapeHtml(thumb)}" style="width:48px;height:48px;object-fit:cover;border-radius:var(--radius-lg)" onerror="this.style.display='none'">` : ''}
-            <div style="flex:1;min-width:0">
-              <div style="font-weight:700">${items.length} item${items.length!==1?'s':''} &mdash; ${formatPrice(o.total_amount)}</div>
-              <div style="font-size:var(--text-xs);color:var(--text-muted)">${timeAgo(o.created_at)}</div>
-            </div>
-            <span style="font-size:var(--text-sm)">${statusLabel[o.status] || o.status}</span>
-            ${esc ? `<span style="font-size:var(--text-xs);background:var(--surface-2);padding:2px 8px;border-radius:20px">${escrowLabel[esc.status] || esc.status}</span>` : ''}
-          </div>
-          ${o.status === 'pending' ?
-            `<button class="btn btn-outline btn-sm" style="color:var(--error)" onclick="cancelOrder('${escapeHtml(o.id)}')">Cancel Order</button>` : ''}
-        </div>`;
-    }).join('');
-
-    window.cancelOrder = async (orderId) => {
-      if (!confirm('Cancel this order? Your payment will be refunded.')) return;
-      await DB.orders.cancel(orderId, profile.id);
-      showToast('Order cancelled. Refund initiated.', 'info');
-      // Reload
-      setTimeout(() => window.location.reload(), 1200);
-    };
-  }
-
-  loadOrders(orders);
 }
 
 function showProductError(msg) {
@@ -1379,99 +1177,262 @@ async function initProfile() {
 
   document.title = user.name + ' — Nexpeer';
 
-  // ── Offers sections (owner only) ──
   if (isOwn) {
-    const offersStatusLabel = { pending: '⏳ Pending', accepted: '✅ Accepted', rejected: '❌ Rejected', cancelled: '🚫 Cancelled' };
-
-    const [offersReceived, offersSent] = await Promise.all([
-      DB.offers.getBySeller(profileId),
-      DB.offers.getByBuyer(profileId),
-    ]);
-
-    // Received offers (as seller)
-    const recSection = document.getElementById('offers-received-section');
-    const recList    = document.getElementById('offers-received-list');
-    if (recSection && recList && offersReceived.length > 0) {
-      recSection.style.display = '';
-      recList.innerHTML = offersReceived.map(o => {
-        const buyer = o.buyer;
-        const prod  = o.product;
-        const img   = prod?.images?.[0]?.image_url;
-        const isPending = o.status === 'pending';
-        return `
-          <div id="offer-rec-${escapeHtml(o.id)}" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:var(--space-4);display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap">
-            ${img ? `<img src="${escapeHtml(img)}" style="width:56px;height:56px;object-fit:cover;border-radius:var(--radius-lg);flex-shrink:0" onerror="this.style.display='none'">` : ''}
-            <div style="flex:1;min-width:0">
-              <div style="font-weight:700">${escapeHtml(prod?.title || 'Product')}</div>
-              <div style="font-size:var(--text-sm);color:var(--text-secondary)">
-                Offer: <strong>${formatPrice(o.amount)}</strong> · Listed at ${formatPrice(prod?.price || 0)}
-              </div>
-              ${o.note ? `<div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px">"${escapeHtml(o.note)}"</div>` : ''}
-              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px">From: ${escapeHtml(buyer?.name || 'Buyer')} · ${timeAgo(o.created_at)}</div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
-              <span style="font-size:var(--text-xs)">${offersStatusLabel[o.status] || o.status}</span>
-              ${isPending ? `
-                <div class="flex gap-2">
-                  <button class="btn btn-sm btn-primary" onclick="acceptOffer('${escapeHtml(o.id)}')">Accept</button>
-                  <button class="btn btn-sm btn-ghost" style="color:var(--error)" onclick="rejectOffer('${escapeHtml(o.id)}')">Reject</button>
-                </div>` : ''}
-            </div>
-          </div>`;
-      }).join('');
-
-      window.acceptOffer = async (offerId) => {
-        if (!confirm('Accept this offer? The buyer will be notified.')) return;
-        const res = await DB.offers.updateStatus(offerId, 'accepted');
-        if (res) { document.getElementById(`offer-rec-${offerId}`)?.querySelector('[style*="flex-direction"]')?.innerHTML = `<span style="font-size:var(--text-xs)">✅ Accepted</span>`; showToast('Offer accepted!', 'success'); }
-        else showToast('Could not update offer.', 'error');
-      };
-      window.rejectOffer = async (offerId) => {
-        if (!confirm('Reject this offer?')) return;
-        const res = await DB.offers.updateStatus(offerId, 'rejected');
-        if (res) { document.getElementById(`offer-rec-${offerId}`)?.querySelector('[style*="flex-direction"]')?.innerHTML = `<span style="font-size:var(--text-xs)">❌ Rejected</span>`; showToast('Offer rejected.', 'info'); }
-        else showToast('Could not update offer.', 'error');
-      };
-    }
-
-    // Sent offers (as buyer)
-    const sentSection = document.getElementById('offers-sent-section');
-    const sentList    = document.getElementById('offers-sent-list');
-    if (sentSection && sentList && offersSent.length > 0) {
-      sentSection.style.display = '';
-      sentList.innerHTML = offersSent.map(o => {
-        const prod = o.product;
-        const img  = prod?.images?.[0]?.image_url;
-        const isPending = o.status === 'pending';
-        return `
-          <div id="offer-sent-${escapeHtml(o.id)}" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:var(--space-4);display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap">
-            ${img ? `<img src="${escapeHtml(img)}" style="width:56px;height:56px;object-fit:cover;border-radius:var(--radius-lg);flex-shrink:0" onerror="this.style.display='none'">` : ''}
-            <div style="flex:1;min-width:0">
-              <div style="font-weight:700">
-                <a href="../product-details.html?id=${escapeHtml(prod?.id || '')}" style="color:inherit">${escapeHtml(prod?.title || 'Product')}</a>
-              </div>
-              <div style="font-size:var(--text-sm);color:var(--text-secondary)">
-                Your offer: <strong>${formatPrice(o.amount)}</strong> · Listed at ${formatPrice(prod?.price || 0)}
-              </div>
-              ${o.note ? `<div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px">"${escapeHtml(o.note)}"</div>` : ''}
-              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px">${timeAgo(o.created_at)}</div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
-              <span style="font-size:var(--text-xs)">${offersStatusLabel[o.status] || o.status}</span>
-              ${isPending ? `<button class="btn btn-ghost btn-sm" style="color:var(--text-muted)" onclick="cancelOffer('${escapeHtml(o.id)}')">Cancel</button>` : ''}
-            </div>
-          </div>`;
-      }).join('');
-
-      window.cancelOffer = async (offerId) => {
-        if (!confirm('Cancel this offer?')) return;
-        const ok = await DB.offers.cancel(offerId, profileId);
-        if (ok) { document.getElementById(`offer-sent-${offerId}`)?.querySelector('[style*="flex-direction"]')?.innerHTML = `<span style="font-size:var(--text-xs)">🚫 Cancelled</span>`; showToast('Offer cancelled.', 'info'); }
-        else showToast('Could not cancel offer.', 'error');
-      };
-    }
+    await initProfileOffers(profileId);
+    await initProfileOrders(profileId);
   }
 }
+
+/* ════════ CART PAGE ════════════════════════════════════════
+   Runs on user/cart.html
+════════════════════════════════════════════════════════════ */
+async function initCart() {
+  const profile = Auth.getProfile();
+  if (!profile) { AuthModal.open('login'); return; }
+
+  const itemsList   = document.getElementById('cart-items-list');
+  const summaryBox  = document.getElementById('cart-summary');
+  const countEl     = document.getElementById('cart-item-count');
+  const subtotalEl  = document.getElementById('cart-subtotal');
+  const totalEl     = document.getElementById('cart-total');
+  const checkoutBtn = document.getElementById('cart-checkout-btn');
+
+  if (!itemsList) return;
+  itemsList.innerHTML = '<p style="color:var(--text-muted)">Loading cart…</p>';
+
+  const items = await DB.cart.getItems(profile.id);
+
+  if (!items.length) {
+    itemsList.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem">Your cart is empty. <a href="../index.html">Browse listings</a></p>';
+    if (summaryBox) summaryBox.style.display = 'none';
+    return;
+  }
+
+  const subtotal = items.reduce((sum, i) => sum + (i.product?.price || 0), 0);
+  if (countEl)    countEl.textContent    = items.length;
+  if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
+  if (totalEl)    totalEl.textContent    = formatPrice(subtotal);
+  if (summaryBox) summaryBox.style.display = '';
+
+  itemsList.innerHTML = items.map(item => {
+    const p   = item.product || {};
+    const img = p.images?.[0]?.image_url || 'https://api.dicebear.com/7.x/shapes/svg?seed=' + p.id;
+    return `
+      <div class="cart-item" id="cart-item-${item.id}" style="display:flex;gap:1rem;align-items:center;padding:1rem;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:1rem;background:var(--surface)">
+        <img src="${escapeHtml(img)}" alt="${escapeHtml(p.title||'Item')}" style="width:80px;height:80px;object-fit:cover;border-radius:var(--radius-sm);flex-shrink:0">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;margin-bottom:.25rem">${escapeHtml(p.title || 'Untitled')}</div>
+          <div style="color:var(--text-muted);font-size:var(--text-sm)">${escapeHtml(p.condition || '')} &bull; ${escapeHtml(p.location || '')}</div>
+          <div style="font-weight:700;color:var(--primary);margin-top:.25rem">${formatPrice(p.price)}</div>
+        </div>
+        <button onclick="removeCartItem(this,'${item.id}','${p.id}')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1.25rem" title="Remove">&times;</button>
+      </div>`;
+  }).join('');
+
+  if (checkoutBtn) {
+    checkoutBtn.addEventListener('click', async () => {
+      checkoutBtn.disabled = true; checkoutBtn.textContent = 'Processing…';
+      const orderItems = items.map(i => ({
+        productId: i.product_id, sellerId: i.product?.seller_id, price: i.product?.price || 0,
+      }));
+      const order = await DB.orders.checkout({
+        buyerId: profile.id, items: orderItems,
+        buyerName: profile.name || profile.email, buyerEmail: profile.email || '',
+      });
+      checkoutBtn.disabled = false; checkoutBtn.textContent = 'Place Order & Hold in Escrow';
+      if (order) {
+        showToast('Order placed! Funds held in escrow.', 'success');
+        setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+      } else {
+        showToast('Checkout failed. Please try again.', 'error');
+      }
+    });
+  }
+}
+
+window.removeCartItem = async function(btn, itemId, productId) {
+  const profile = Auth.getProfile();
+  if (!profile) return;
+  btn.disabled = true;
+  const ok = await DB.cart.remove(profile.id, productId);
+  if (ok !== false) {
+    document.getElementById('cart-item-' + itemId)?.remove();
+    showToast('Item removed from cart.', 'info');
+    const remaining = document.querySelectorAll('[id^="cart-item-"]').length;
+    if (!remaining) {
+      const itemsList = document.getElementById('cart-items-list');
+      if (itemsList) itemsList.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem">Your cart is empty. <a href="../index.html">Browse listings</a></p>';
+      const summaryBox = document.getElementById('cart-summary');
+      if (summaryBox) summaryBox.style.display = 'none';
+    }
+  } else {
+    btn.disabled = false;
+  }
+};
+
+/* ════════ PROFILE OFFERS ════════════════════════════════════ */
+async function initProfileOffers(userId) {
+  const section = document.getElementById('profile-offers-section');
+  if (!section) return;
+  section.style.display = '';
+
+  const [received, sent] = await Promise.all([
+    DB.offers.getReceived(userId),
+    DB.offers.getSent(userId),
+  ]);
+
+  const receivedList = document.getElementById('received-offers-list');
+  const sentList     = document.getElementById('sent-offers-list');
+
+  if (receivedList) {
+    receivedList.innerHTML = received.length
+      ? received.map(o => `
+        <div class="offer-card" id="offer-${o.id}" style="border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;margin-bottom:.75rem;background:var(--surface)">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+            <div>
+              Someone offered <strong>${formatPrice(o.amount)}</strong>
+              for <a href="../product-details.html?id=${o.product_id}">${escapeHtml(o.product?.title || 'listing')}</a>
+            </div>
+            <span class="badge ${o.status==='pending'?'badge-warning':o.status==='accepted'?'badge-success':'badge-muted'}">${o.status}</span>
+          </div>
+          ${o.note ? `<div style="color:var(--text-muted);font-size:var(--text-sm);margin-top:.5rem">${escapeHtml(o.note)}</div>` : ''}
+          ${o.status === 'pending' ? `
+            <div style="display:flex;gap:.5rem;margin-top:.75rem">
+              <button onclick="respondOffer('${o.id}','accepted',this)" class="btn btn-primary btn-sm">Accept</button>
+              <button onclick="respondOffer('${o.id}','rejected',this)" class="btn btn-outline btn-sm">Decline</button>
+            </div>` : ''}
+        </div>`).join('')
+      : '<p style="color:var(--text-muted)">No offers received yet.</p>';
+  }
+
+  if (sentList) {
+    sentList.innerHTML = sent.length
+      ? sent.map(o => `
+        <div class="offer-card" id="offer-sent-${o.id}" style="border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;margin-bottom:.75rem;background:var(--surface)">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+            <div>
+              You offered <strong>${formatPrice(o.amount)}</strong>
+              for <a href="../product-details.html?id=${o.product_id}">${escapeHtml(o.product?.title || 'listing')}</a>
+            </div>
+            <span class="badge ${o.status==='pending'?'badge-warning':o.status==='accepted'?'badge-success':'badge-muted'}">${o.status}</span>
+          </div>
+          ${o.status === 'pending' ? `
+            <div style="margin-top:.75rem">
+              <button onclick="withdrawOffer('${o.id}',this)" class="btn btn-outline btn-sm">Withdraw</button>
+            </div>` : ''}
+        </div>`).join('')
+      : '<p style="color:var(--text-muted)">No offers sent yet.</p>';
+  }
+}
+
+window.respondOffer = async function(offerId, status, btn) {
+  btn.disabled = true;
+  const ok = await DB.offers.updateStatus(offerId, status);
+  if (ok) {
+    const card = document.getElementById('offer-' + offerId);
+    if (card) {
+      const badge = card.querySelector('.badge');
+      if (badge) { badge.textContent = status; badge.className = 'badge ' + (status === 'accepted' ? 'badge-success' : 'badge-muted'); }
+      card.querySelectorAll('button').forEach(b => b.remove());
+    }
+    showToast(status === 'accepted' ? 'Offer accepted!' : 'Offer declined.', status === 'accepted' ? 'success' : 'info');
+  } else {
+    btn.disabled = false;
+    showToast('Failed to update offer.', 'error');
+  }
+};
+
+window.withdrawOffer = async function(offerId, btn) {
+  btn.disabled = true;
+  const ok = await DB.offers.updateStatus(offerId, 'withdrawn');
+  if (ok) {
+    const card = document.getElementById('offer-sent-' + offerId);
+    if (card) {
+      const badge = card.querySelector('.badge');
+      if (badge) { badge.textContent = 'withdrawn'; badge.className = 'badge badge-muted'; }
+      card.querySelectorAll('button').forEach(b => b.remove());
+    }
+    showToast('Offer withdrawn.', 'info');
+  } else {
+    btn.disabled = false;
+    showToast('Failed to withdraw offer.', 'error');
+  }
+};
+
+/* ════════ PROFILE ORDERS ════════════════════════════════════ */
+async function initProfileOrders(userId) {
+  const section = document.getElementById('profile-orders-section');
+  if (!section) return;
+  section.style.display = '';
+
+  const orders = await DB.orders.getByBuyer(userId);
+  const list   = document.getElementById('orders-list');
+  if (!list) return;
+
+  if (!orders.length) {
+    list.innerHTML = '<p style="color:var(--text-muted)">No orders yet.</p>';
+    return;
+  }
+
+  list.innerHTML = orders.map(order => {
+    const esc    = order.escrow?.[0];
+    const items  = order.items || [];
+    const status = order.status;
+    return `
+      <div class="order-card" id="order-${order.id}" style="border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;margin-bottom:1rem;background:var(--surface)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem">
+          <span style="font-weight:600">Order #${order.id.slice(0,8)}…</span>
+          <span class="badge ${status==='completed'?'badge-success':status==='cancelled'?'badge-muted':'badge-warning'}">${status}</span>
+        </div>
+        <div style="color:var(--text-muted);font-size:var(--text-sm);margin-bottom:.5rem">${new Date(order.created_at).toLocaleDateString()}</div>
+        <ul style="margin:0 0 .75rem;padding-left:1.25rem">
+          ${items.map(i => `<li>${escapeHtml(i.product?.title || 'Item')} &mdash; ${formatPrice(i.price_at_purchase)}</li>`).join('')}
+        </ul>
+        <div style="font-weight:700">Total: ${formatPrice(order.total_amount)}</div>
+        ${esc ? `<div style="font-size:var(--text-sm);color:var(--text-muted);margin-top:.25rem">Escrow: ${esc.status}</div>` : ''}
+        ${status === 'paid' ? `
+          <div style="display:flex;gap:.5rem;margin-top:.75rem">
+            <button onclick="markOrderReceived('${order.id}',this)" class="btn btn-primary btn-sm">Mark as Received</button>
+            <button onclick="cancelOrder('${order.id}',this)" class="btn btn-outline btn-sm">Cancel</button>
+          </div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+window.markOrderReceived = async function(orderId, btn) {
+  btn.disabled = true;
+  const ok = await DB.orders.updateStatus(orderId, 'completed');
+  if (ok) {
+    const card = document.getElementById('order-' + orderId);
+    if (card) {
+      const badge = card.querySelector('.badge');
+      if (badge) { badge.textContent = 'completed'; badge.className = 'badge badge-success'; }
+      card.querySelectorAll('button').forEach(b => b.remove());
+    }
+    showToast('Order marked as received. Funds released to seller.', 'success');
+  } else {
+    btn.disabled = false;
+    showToast('Failed to update order.', 'error');
+  }
+};
+
+window.cancelOrder = async function(orderId, btn) {
+  if (!confirm('Cancel this order? Funds will be refunded.')) return;
+  btn.disabled = true;
+  const ok = await DB.orders.updateStatus(orderId, 'cancelled');
+  if (ok) {
+    const card = document.getElementById('order-' + orderId);
+    if (card) {
+      const badge = card.querySelector('.badge');
+      if (badge) { badge.textContent = 'cancelled'; badge.className = 'badge badge-muted'; }
+      card.querySelectorAll('button').forEach(b => b.remove());
+    }
+    showToast('Order cancelled. Refund initiated.', 'info');
+  } else {
+    btn.disabled = false;
+    showToast('Failed to cancel order.', 'error');
+  }
+};
 
 /* ── Helpers called from profile listing cards ─────────── */
 async function editProduct(productId) {
@@ -2053,7 +2014,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (path.includes('messages.html')) {
     await initMessages();
   }
-  if (path.includes('/user/cart.html')) {
+  if (path.includes('cart.html')) {
     await initCart();
   }
 
@@ -2087,10 +2048,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         el.textContent   = unread > 9 ? '9+' : unread;
       });
     }
-    // Cart badge (for pages that have the cart nav icon)
-    if (document.getElementById('navbar-cart-btn')) {
-      updateCartBadge(profile.id);
-    }
   }
 });
 
@@ -2108,11 +2065,11 @@ Object.assign(window, {
   adminDelete,
   adminMakeAdmin,
   resolveReport,
-  // Marketplace — set lazily by initCart / initProfile
-  removeCartItem: () => {},
-  cancelOrder:    () => {},
-  acceptOffer:    () => {},
-  rejectOffer:    () => {},
-  cancelOffer:    () => {},
+  AuthModal,
+  removeCartItem,
+  respondOffer,
+  withdrawOffer,
+  markOrderReceived,
+  cancelOrder,
 });
 

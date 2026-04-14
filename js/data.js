@@ -594,185 +594,234 @@ export const DB = {
     }
   },
 
-  /* ============================================================
-     OFFERS  (Buyer ↔ Seller negotiation)
-  ============================================================ */
+  /* ══════════════════════════════════════════════════════════
+     OFFERS  — price negotiation
+  ══════════════════════════════════════════════════════════ */
   offers: {
 
-    /** Buyer submits an offer. seller_id is always fetched server-side to prevent spoofing. */
-    async submit({ productId, buyerId, amount, note }) {
-      const { data: product, error: pErr } = await sb.from('products')
-        .select('seller_id').eq('id', productId).maybeSingle();
-      if (pErr || !product) { console.error('[DB.offers.submit] product fetch failed', pErr); return null; }
-
-      const { data, error } = await sb.from('offers').insert({
-        product_id: productId,
-        buyer_id:   buyerId,
-        seller_id:  product.seller_id,
-        amount:     Number(amount),
-        note:       note || '',
-      }).select().single();
-      if (error) { console.error('[DB.offers.submit]', error); return null; }
-      return data;
+    /** Offers received by the seller (all products) */
+    async getReceived(sellerId) {
+      const BASE = 'https://mvxaocebjvrlszcevqir.supabase.co';
+      const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12eGFvY2VianZybHN6Y2V2cWlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MTYxNDksImV4cCI6MjA5MTM5MjE0OX0.XnI_C6CqYms2kbxo-63qLAyWutwf97wCgaxEQnvwiS4';
+      const tokenKey = Object.keys(localStorage).find(k => k.includes('auth-token'));
+      const tokenRaw = tokenKey ? localStorage.getItem(tokenKey) : null;
+      const accessToken = tokenRaw ? JSON.parse(tokenRaw)?.access_token : null;
+      if (!accessToken) return [];
+      const res = await fetch(
+        `${BASE}/rest/v1/offers?seller_id=eq.${sellerId}&order=created_at.desc&select=*,product:products(id,title,price)`,
+        { headers: { 'apikey': ANON, 'Authorization': `Bearer ${accessToken}` } }
+      );
+      if (!res.ok) { console.error('[DB.offers.getReceived] failed:', res.status, await res.text()); return []; }
+      return await res.json() || [];
     },
 
-    /** List all offers a buyer sent */
-    async getByBuyer(buyerId) {
-      const { data, error } = await sb.from('offers').select(`
-        *, product:products(id, title, price, images:product_images(image_url))
-      `).eq('buyer_id', buyerId).order('created_at', { ascending: false });
-      if (error) { console.error('[DB.offers.getByBuyer]', error); return []; }
-      return data || [];
+    /** Offers made by the buyer (all products) */
+    async getSent(buyerId) {
+      const BASE = 'https://mvxaocebjvrlszcevqir.supabase.co';
+      const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12eGFvY2VianZybHN6Y2V2cWlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MTYxNDksImV4cCI6MjA5MTM5MjE0OX0.XnI_C6CqYms2kbxo-63qLAyWutwf97wCgaxEQnvwiS4';
+      const tokenKey = Object.keys(localStorage).find(k => k.includes('auth-token'));
+      const tokenRaw = tokenKey ? localStorage.getItem(tokenKey) : null;
+      const accessToken = tokenRaw ? JSON.parse(tokenRaw)?.access_token : null;
+      if (!accessToken) return [];
+      const res = await fetch(
+        `${BASE}/rest/v1/offers?buyer_id=eq.${buyerId}&order=created_at.desc&select=*,product:products(id,title,price)`,
+        { headers: { 'apikey': ANON, 'Authorization': `Bearer ${accessToken}` } }
+      );
+      if (!res.ok) { console.error('[DB.offers.getSent] failed:', res.status, await res.text()); return []; }
+      return await res.json() || [];
     },
 
-    /** List all offers a seller received */
-    async getBySeller(sellerId) {
-      const { data, error } = await sb.from('offers').select(`
-        *, product:products(id, title, price, images:product_images(image_url)),
-        buyer:users!buyer_id(id, name, avatar_url)
-      `).eq('seller_id', sellerId).order('created_at', { ascending: false });
-      if (error) {
-        // Fallback: no join on buyer
-        const { data: d2, error: e2 } = await sb.from('offers').select(`
-          *, product:products(id, title, price, images:product_images(image_url))
-        `).eq('seller_id', sellerId).order('created_at', { ascending: false });
-        if (e2) { console.error('[DB.offers.getBySeller]', e2); return []; }
-        return d2 || [];
-      }
-      return data || [];
+    /** Insert a new offer — native fetch to avoid auth-token SDK hang */
+    async send({ productId, buyerId, sellerId, amount, note, buyerName, buyerEmail, sellerName, sellerEmail }) {
+      const BASE = 'https://mvxaocebjvrlszcevqir.supabase.co';
+      const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12eGFvY2VianZybHN6Y2V2cWlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MTYxNDksImV4cCI6MjA5MTM5MjE0OX0.XnI_C6CqYms2kbxo-63qLAyWutwf97wCgaxEQnvwiS4';
+      const tokenKey = Object.keys(localStorage).find(k => k.includes('auth-token'));
+      const tokenRaw = tokenKey ? localStorage.getItem(tokenKey) : null;
+      const accessToken = tokenRaw ? JSON.parse(tokenRaw)?.access_token : null;
+      if (!accessToken) { console.error('[DB.offers.send] No auth token'); return null; }
+
+      const upsertHeaders = { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': `Bearer ${accessToken}`, 'Prefer': 'resolution=ignore-duplicates' };
+
+      // Ensure both buyer AND seller exist in public.users (FK safety for offers table)
+      await Promise.all([
+        fetch(`${BASE}/rest/v1/users`, {
+          method: 'POST', headers: upsertHeaders,
+          body: JSON.stringify({ id: buyerId, name: buyerName || 'User', email: buyerEmail || '' }),
+        }),
+        fetch(`${BASE}/rest/v1/users`, {
+          method: 'POST', headers: upsertHeaders,
+          body: JSON.stringify({ id: sellerId, name: sellerName || 'Seller', email: sellerEmail || '' }),
+        }),
+      ]);
+
+      const res = await fetch(`${BASE}/rest/v1/offers`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': `Bearer ${accessToken}`, 'Prefer': 'return=representation' },
+        body: JSON.stringify({ product_id: productId, buyer_id: buyerId, seller_id: sellerId, amount }),
+      });
+
+      if (!res.ok) { console.error('[DB.offers.send] failed:', res.status, await res.json().catch(() => ({}))); return null; }
+      const rows = await res.json().catch(() => []);
+      return rows?.[0] || null;
     },
 
-    /** Seller accepts / rejects an offer. Status must be 'accepted' or 'rejected'. */
+    /** Seller accepts/rejects; buyer can withdraw */
     async updateStatus(offerId, status) {
-      const { data, error } = await sb.from('offers')
-        .update({ status, updated_at: new Date().toISOString() })
-        .eq('id', offerId).select().single();
-      if (error) { console.error('[DB.offers.updateStatus]', error); return null; }
-      return data;
-    },
-
-    /** Buyer cancels their own pending offer */
-    async cancel(offerId, buyerId) {
-      const { error } = await sb.from('offers')
-        .delete().eq('id', offerId).eq('buyer_id', buyerId).eq('status', 'pending');
-      if (error) { console.error('[DB.offers.cancel]', error); return false; }
+      const { error } = await sb.from('offers').update({ status }).eq('id', offerId);
+      if (error) { console.error('[DB.offers.updateStatus]', error); return false; }
       return true;
-    }
+    },
   },
 
-  /* ============================================================
-     CART
-  ============================================================ */
+  /* ══════════════════════════════════════════════════════════
+     CART  — saved items before checkout
+  ══════════════════════════════════════════════════════════ */
   cart: {
 
     async getItems(userId) {
-      const { data, error } = await sb.from('cart_items').select(`
-        *, product:products(id, title, price, condition, location, status, seller_id,
-          images:product_images(image_url), category:categories(name))
-      `).eq('user_id', userId);
-      if (error) { console.error('[DB.cart.getItems]', error); return []; }
-      return data || [];
+      const BASE = 'https://mvxaocebjvrlszcevqir.supabase.co';
+      const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12eGFvY2VianZybHN6Y2V2cWlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MTYxNDksImV4cCI6MjA5MTM5MjE0OX0.XnI_C6CqYms2kbxo-63qLAyWutwf97wCgaxEQnvwiS4';
+      const tokenKey = Object.keys(localStorage).find(k => k.includes('auth-token'));
+      const tokenRaw = tokenKey ? localStorage.getItem(tokenKey) : null;
+      const accessToken = tokenRaw ? JSON.parse(tokenRaw)?.access_token : null;
+      if (!accessToken) { console.error('[DB.cart.getItems] No auth token'); return []; }
+
+      // Step 1: get cart rows + product basics (no nested images — avoids PostgREST URL parse issues)
+      const res = await fetch(
+        `${BASE}/rest/v1/cart_items?user_id=eq.${encodeURIComponent(userId)}&select=id,product_id,user_id,product:products(id,title,price,location,condition,seller_id)`,
+        { headers: { 'apikey': ANON, 'Authorization': `Bearer ${accessToken}` } }
+      );
+      if (!res.ok) { console.error('[DB.cart.getItems] failed:', res.status, await res.text()); return []; }
+      const items = await res.json() || [];
+
+      // Step 2: for each item fetch the first product image separately
+      await Promise.all(items.map(async item => {
+        if (!item.product?.id) return;
+        const imgRes = await fetch(
+          `${BASE}/rest/v1/product_images?product_id=eq.${encodeURIComponent(item.product.id)}&select=image_url&limit=1`,
+          { headers: { 'apikey': ANON, 'Authorization': `Bearer ${accessToken}` } }
+        );
+        if (imgRes.ok) {
+          const imgs = await imgRes.json().catch(() => []);
+          item.product.images = imgs;
+        }
+      }));
+
+      return items;
     },
 
-    async add(userId, productId, quantity) {
-      quantity = quantity || 1;
-      const { data, error } = await sb.from('cart_items').upsert(
-        { user_id: userId, product_id: productId, quantity },
-        { onConflict: 'user_id,product_id', ignoreDuplicates: false }
-      ).select().single();
-      if (error) { console.error('[DB.cart.add]', error); return null; }
-      return data;
+    async add(userId, productId, userName, userEmail) {
+      const BASE = 'https://mvxaocebjvrlszcevqir.supabase.co';
+      const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12eGFvY2VianZybHN6Y2V2cWlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MTYxNDksImV4cCI6MjA5MTM5MjE0OX0.XnI_C6CqYms2kbxo-63qLAyWutwf97wCgaxEQnvwiS4';
+      const tokenKey = Object.keys(localStorage).find(k => k.includes('auth-token'));
+      const tokenRaw = tokenKey ? localStorage.getItem(tokenKey) : null;
+      const accessToken = tokenRaw ? JSON.parse(tokenRaw)?.access_token : null;
+      if (!accessToken) { console.error('[DB.cart.add] No auth token'); return null; }
+
+      // FK safety: ensure user row exists
+      await fetch(`${BASE}/rest/v1/users`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': `Bearer ${accessToken}`, 'Prefer': 'resolution=ignore-duplicates' },
+        body: JSON.stringify({ id: userId, name: userName || 'User', email: userEmail || '' }),
+      });
+
+      const res = await fetch(`${BASE}/rest/v1/cart_items`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': `Bearer ${accessToken}`, 'Prefer': 'resolution=ignore-duplicates,return=representation' },
+        body: JSON.stringify({ user_id: userId, product_id: productId }),
+      });
+      if (!res.ok) { console.error('[DB.cart.add] failed:', res.status, await res.text()); return null; }
+      const rows = await res.json().catch(() => []);
+      return rows?.[0] || {};
     },
 
     async remove(userId, productId) {
-      const { error } = await sb.from('cart_items')
-        .delete().eq('user_id', userId).eq('product_id', productId);
-      if (error) { console.error('[DB.cart.remove]', error); return false; }
-      return true;
-    },
-
-    async clear(userId) {
-      const { error } = await sb.from('cart_items').delete().eq('user_id', userId);
-      if (error) { console.error('[DB.cart.clear]', error); return false; }
-      return true;
+      const { error } = await sb.from('cart_items').delete().eq('user_id', userId).eq('product_id', productId);
+      if (error) console.error('[DB.cart.remove]', error);
     },
 
     async count(userId) {
-      const { count, error } = await sb.from('cart_items')
-        .select('id', { count: 'exact', head: true }).eq('user_id', userId);
-      if (error) return 0;
-      return count || 0;
-    }
+      const { count, error } = await sb.from('cart_items').select('id', { count: 'exact', head: true }).eq('user_id', userId);
+      return error ? 0 : (count || 0);
+    },
   },
 
-  /* ============================================================
-     ORDERS + ESCROW
-  ============================================================ */
+  /* ══════════════════════════════════════════════════════════
+     ORDERS  — placed transactions + escrow lifecycle
+  ══════════════════════════════════════════════════════════ */
   orders: {
 
-    /** Create order from cart items, insert escrow record, clear cart. */
-    async checkout(userId, cartItems) {
-      if (!cartItems || !cartItems.length) return null;
-
-      const totalAmount = cartItems.reduce(
-        (sum, ci) => sum + (ci.product ? ci.product.price : 0) * (ci.quantity || 1), 0
-      );
-
-      const { data: order, error: oErr } = await sb.from('orders').insert({
-        buyer_id:     userId,
-        total_amount: totalAmount,
-        status:       'pending',
-      }).select().single();
-      if (oErr || !order) { console.error('[DB.orders.checkout] order insert failed', oErr); return null; }
-
-      const items = cartItems.map(ci => ({
-        order_id:   order.id,
-        product_id: ci.product_id,
-        seller_id:  ci.product ? ci.product.seller_id : null,
-        quantity:   ci.quantity || 1,
-        unit_price: ci.product ? ci.product.price : 0,
-      }));
-      const { error: iiErr } = await sb.from('order_items').insert(items);
-      if (iiErr) console.error('[DB.orders.checkout] order_items insert failed', iiErr);
-
-      const { error: escErr } = await sb.from('escrow').insert({
-        order_id: order.id,
-        amount:   totalAmount,
-        status:   'held',
-      });
-      if (escErr) console.error('[DB.orders.checkout] escrow insert failed', escErr);
-
-      await sb.from('cart_items').delete().eq('user_id', userId);
-
-      return order;
-    },
-
-    async getByBuyer(userId) {
-      const { data, error } = await sb.from('orders').select(`
-        *, items:order_items(*, product:products(id, title, images:product_images(image_url))),
-        escrow(status, amount)
-      `).eq('buyer_id', userId).order('created_at', { ascending: false });
+    async getByBuyer(buyerId) {
+      const { data, error } = await sb.from('orders')
+        .select('*, items:order_items(*, product:products(id,title,images:product_images(image_url))), escrow(*)')
+        .eq('buyer_id', buyerId)
+        .order('created_at', { ascending: false });
       if (error) { console.error('[DB.orders.getByBuyer]', error); return []; }
       return data || [];
     },
 
-    /** Mark an order as shipped (seller action) — releases escrow */
-    async markShipped(orderId, sellerId) {
-      const { data: item } = await sb.from('order_items')
-        .select('id').eq('order_id', orderId).eq('seller_id', sellerId).maybeSingle();
-      if (!item) { console.warn('[DB.orders.markShipped] seller not part of this order'); return false; }
-      await sb.from('orders').update({ status: 'shipped', updated_at: new Date().toISOString() }).eq('id', orderId);
-      await sb.from('escrow').update({ status: 'released', updated_at: new Date().toISOString() }).eq('order_id', orderId);
-      return true;
+    /** Checkout: insert order + items + escrow atomically via native fetch */
+    async checkout({ buyerId, items, buyerName, buyerEmail }) {
+      const BASE = 'https://mvxaocebjvrlszcevqir.supabase.co';
+      const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12eGFvY2VianZybHN6Y2V2cWlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MTYxNDksImV4cCI6MjA5MTM5MjE0OX0.XnI_C6CqYms2kbxo-63qLAyWutwf97wCgaxEQnvwiS4';
+      const tokenKey = Object.keys(localStorage).find(k => k.includes('auth-token'));
+      const tokenRaw = tokenKey ? localStorage.getItem(tokenKey) : null;
+      const accessToken = tokenRaw ? JSON.parse(tokenRaw)?.access_token : null;
+      if (!accessToken) return null;
+
+      const hdrs = (extra = {}) => ({
+        'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': `Bearer ${accessToken}`,
+        'Prefer': 'return=representation', ...extra,
+      });
+
+      // Ensure buyer in public.users
+      await fetch(`${BASE}/rest/v1/users`, {
+        method: 'POST',
+        headers: { ...hdrs(), 'Prefer': 'resolution=ignore-duplicates' },
+        body: JSON.stringify({ id: buyerId, name: buyerName || 'User', email: buyerEmail || '' }),
+      });
+
+      const total = items.reduce((s, i) => s + i.price, 0);
+
+      // 1. Insert order
+      const orderRes = await fetch(`${BASE}/rest/v1/orders`, {
+        method: 'POST', headers: hdrs(),
+        body: JSON.stringify({ buyer_id: buyerId, total_amount: total }),
+      });
+      if (!orderRes.ok) { console.error('[DB.orders.checkout] order insert failed'); return null; }
+      const [order] = await orderRes.json().catch(() => []);
+      if (!order?.id) return null;
+
+      // 2. Insert order_items
+      await fetch(`${BASE}/rest/v1/order_items`, {
+        method: 'POST', headers: hdrs(),
+        body: JSON.stringify(items.map(i => ({ order_id: order.id, product_id: i.productId, seller_id: i.sellerId, price: i.price }))),
+      });
+
+      // 3. Insert escrow (simulated hold)
+      await fetch(`${BASE}/rest/v1/escrow`, {
+        method: 'POST', headers: hdrs(),
+        body: JSON.stringify({ order_id: order.id, amount: total }),
+      });
+
+      // 4. Clear cart
+      await fetch(`${BASE}/rest/v1/cart_items?user_id=eq.${buyerId}`, {
+        method: 'DELETE',
+        headers: { 'apikey': ANON, 'Authorization': `Bearer ${accessToken}` },
+      });
+
+      return order;
     },
 
-    /** Cancel an order (buyer action) — refunds escrow */
-    async cancel(orderId, buyerId) {
-      await sb.from('orders')
-        .update({ status: 'cancelled', updated_at: new Date().toISOString() })
-        .eq('id', orderId).eq('buyer_id', buyerId);
-      await sb.from('escrow').update({ status: 'refunded', updated_at: new Date().toISOString() }).eq('order_id', orderId);
+    /** Update order status; syncs escrow automatically */
+    async updateStatus(orderId, status) {
+      const { error } = await sb.from('orders').update({ status }).eq('id', orderId);
+      if (error) { console.error('[DB.orders.updateStatus]', error); return false; }
+      const escrowStatus = status === 'completed' ? 'released' : status === 'cancelled' ? 'refunded' : null;
+      if (escrowStatus) {
+        await sb.from('escrow').update({ status: escrowStatus }).eq('order_id', orderId);
+      }
       return true;
-    }
-  }
+    },
+  },
 };

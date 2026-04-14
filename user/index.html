@@ -26,11 +26,8 @@
     </nav>
     <div class="navbar-actions">
       <button class="theme-toggle" aria-label="Toggle dark mode"></button>
+      <a href="cart.html" class="icon-btn" aria-label="Cart" title="My Cart"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></a>
       <a href="messages.html" class="icon-btn"><span class="badge-dot" style="display:none"></span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></a>
-      <a href="cart.html" class="icon-btn" aria-label="Cart" id="navbar-cart-btn" style="display:none;position:relative">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-        <span id="cart-badge" class="badge-dot" style="display:none;background:var(--accent)"></span>
-      </a>
       <a href="index.html" class="user-avatar-btn"><img src="" width="28" height="28" class="avatar" style="border-radius:50%" alt="Avatar" data-auth-avatar><span data-auth-name>Login</span></a>
       <a href="add-product.html" class="btn btn-accent btn-sm"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Sell</a>
       <button class="mobile-menu-btn"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
@@ -45,8 +42,8 @@
     <div class="mobile-nav-links">
       <a href="../index.html">Explore</a>
       <a href="add-product.html">Sell an Item</a>
-      <a href="messages.html">Messages</a>
       <a href="cart.html">My Cart</a>
+      <a href="messages.html">Messages</a>
       <a href="index.html">My Profile</a>
       <a href="../contact.html">Contact</a>
       <hr class="divider">
@@ -207,20 +204,6 @@
           </div>
         </div>
 
-        <!-- ── Offers Received (seller) — shown to page owner only ── -->
-        <div id="offers-received-section" style="display:none;margin-bottom:var(--space-10)">
-          <span class="section-label">Marketplace</span>
-          <h2 class="section-title mb-6" style="font-size:var(--text-2xl)">Offers Received</h2>
-          <div id="offers-received-list" class="flex flex-col gap-3"></div>
-        </div>
-
-        <!-- ── Offers Sent (buyer) — shown to page owner only ── -->
-        <div id="offers-sent-section" style="display:none;margin-bottom:var(--space-10)">
-          <span class="section-label">Marketplace</span>
-          <h2 class="section-title mb-6" style="font-size:var(--text-2xl)">Offers I've Sent</h2>
-          <div id="offers-sent-list" class="flex flex-col gap-3"></div>
-        </div>
-
         <!-- Reviews -->
         <div>
           <span class="section-label">Feedback</span>
@@ -228,6 +211,31 @@
 
           <div id="profile-reviews-list">
             <p style="color:var(--text-muted);font-size:var(--text-sm)">Loading reviews…</p>
+          </div>
+
+          <!-- Offers — received (seller) & sent (buyer), owner only -->
+          <div id="profile-offers-section" style="display:none;margin-top:3rem">
+            <hr style="border:none;border-top:1px solid var(--border);margin-bottom:1.5rem">
+            <span class="section-label">Negotiations</span>
+            <h2 class="section-title mb-6" style="font-size:var(--text-2xl)">Offers</h2>
+
+            <div id="received-offers-wrap">
+              <h3 style="font-size:var(--text-base);font-weight:600;margin-bottom:var(--space-4);color:var(--text-secondary)">Received Offers</h3>
+              <div id="received-offers-list"><p style="color:var(--text-muted);font-size:var(--text-sm)">Loading…</p></div>
+            </div>
+
+            <div id="sent-offers-wrap" style="margin-top:var(--space-8)">
+              <h3 style="font-size:var(--text-base);font-weight:600;margin-bottom:var(--space-4);color:var(--text-secondary)">Offers I Made</h3>
+              <div id="sent-offers-list"><p style="color:var(--text-muted);font-size:var(--text-sm)">Loading…</p></div>
+            </div>
+          </div>
+
+          <!-- Orders — buyer view, owner only -->
+          <div id="profile-orders-section" style="display:none;margin-top:3rem">
+            <hr style="border:none;border-top:1px solid var(--border);margin-bottom:1.5rem">
+            <span class="section-label">Purchases</span>
+            <h2 class="section-title mb-6" style="font-size:var(--text-2xl)">My Orders</h2>
+            <div id="orders-list"><p style="color:var(--text-muted);font-size:var(--text-sm)">Loading…</p></div>
           </div>
 
           <!-- Edit Profile (owner only, shown by JS) -->
