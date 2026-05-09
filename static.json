@@ -1,0 +1,11 @@
+{
+  "clean_urls": false,
+  "routes": {
+    "/": "/index.html"
+  },
+  "headers": {
+    "/js/*.js": {
+      "Cache-Control": "no-cache"
+    }
+  }
+}

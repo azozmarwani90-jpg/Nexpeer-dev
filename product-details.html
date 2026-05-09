@@ -88,8 +88,8 @@
 
       <!-- LEFT: Gallery -->
       <div>
-        <div class="gallery-main">
-          <img id="main-img" src="https://images.unsplash.com/photo-1484704849700-f032a568e944?w=900&q=90&auto=format&fit=crop" alt="Sony WH-1000XM5 Headphones">
+        <div class="product-main-image">
+          <img id="mainImage" src="https://images.unsplash.com/photo-1484704849700-f032a568e944?w=900&q=90&auto=format&fit=crop" alt="Sony WH-1000XM5 Headphones">
         </div>
         <div class="gallery-thumbs" id="gallery-thumbs">
           <!-- Populated by initProductPage() -->
@@ -110,8 +110,10 @@
 
         <div id="pd-price" class="product-detail-price">—</div>
 
-        <div class="flex items-center gap-3 mb-4">
-          <div id="pd-stars" class="stars">★★★★★</div>
+        <div id="quantityBox" class="product-quantity mb-4">Checking availability…</div>
+
+        <div id="ratingSection" class="flex items-center gap-3 mb-4">
+          <div id="pd-stars" class="stars"></div>
           <span id="pd-rating-line" class="text-sm text-muted">Loading…</span>
         </div>
 
@@ -132,8 +134,7 @@
           <div class="seller-preview-info">
             <div id="pd-sp-name" class="seller-preview-name">—</div>
             <div class="seller-preview-meta">
-              <span class="stars" style="font-size:12px">★★★★★</span>
-              <span id="pd-sp-rating" style="font-size:var(--text-xs);color:var(--text-muted);margin-left:4px">—</span>
+              <span id="pd-sp-rating" style="font-size:var(--text-xs);color:var(--text-muted)">—</span>
             </div>
           </div>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>
@@ -152,6 +153,10 @@
           <button id="pd-offer-btn" class="btn btn-accent btn-lg w-full">
             💰 Make an Offer
           </button>
+          <div id="cart-quantity-wrap" class="cart-quantity-wrap">
+            <label for="cart-quantity-input">Quantity</label>
+            <input type="number" id="cart-quantity-input" min="1" value="1">
+          </div>
           <button id="pd-cart-btn" class="btn btn-outline btn-lg w-full">
             🛒 Add to Cart
           </button>
@@ -204,7 +209,6 @@
           <img id="pd-sc-avatar" src="https://api.dicebear.com/7.x/initials/svg?seed=S" class="avatar avatar-xl" alt="Seller">
           <div class="seller-card-info">
             <div id="pd-sc-name" class="seller-card-name">—</div>
-            <div class="stars mb-2">★★★★★</div>
             <div id="pd-sc-meta" class="seller-card-meta mb-1">—</div>
             <div id="pd-sc-since" class="seller-card-meta mb-3">—</div>
             <div class="flex gap-2">

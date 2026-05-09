@@ -144,7 +144,7 @@ export const DB = {
     },
 
     /* Insert new product */
-    async add({ title, description, price, condition, categoryId, location, sellerId, badge = '' }) {
+    async add({ title, description, price, quantity = 1, condition, categoryId, location, sellerId, badge = '' }) {
       // Use sellerId from the caller directly — the caller (initAddProduct) already
       // validates auth via Auth.getUser(). Calling sb.auth.getSession() here can
       // trigger a background token refresh that hangs if the network is slow.
@@ -157,6 +157,7 @@ export const DB = {
         title,
         description,
         price:       Number(price),
+        quantity:    Math.max(1, parseInt(quantity, 10) || 1),
         condition,
         category_id: categoryId || null,
         location,
@@ -688,7 +689,7 @@ export const DB = {
 
       // Step 1: get cart rows + product basics (no nested images — avoids PostgREST URL parse issues)
       const res = await fetch(
-        `${BASE}/rest/v1/cart_items?user_id=eq.${encodeURIComponent(userId)}&select=id,product_id,user_id,product:products(id,title,price,location,condition,seller_id)`,
+        `${BASE}/rest/v1/cart_items?user_id=eq.${encodeURIComponent(userId)}&select=id,product_id,user_id,quantity,product:products(id,title,price,quantity,location,condition,seller_id)`,
         { headers: { 'apikey': ANON, 'Authorization': `Bearer ${accessToken}` } }
       );
       if (!res.ok) { console.error('[DB.cart.getItems] failed:', res.status, await res.text()); return []; }
@@ -710,7 +711,7 @@ export const DB = {
       return items;
     },
 
-    async add(userId, productId, userName, userEmail) {
+    async add(userId, productId, quantity = 1, userName, userEmail) {
       const BASE = 'https://mvxaocebjvrlszcevqir.supabase.co';
       const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12eGFvY2VianZybHN6Y2V2cWlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MTYxNDksImV4cCI6MjA5MTM5MjE0OX0.XnI_C6CqYms2kbxo-63qLAyWutwf97wCgaxEQnvwiS4';
       const tokenKey = Object.keys(localStorage).find(k => k.includes('auth-token'));
@@ -725,10 +726,11 @@ export const DB = {
         body: JSON.stringify({ id: userId, name: userName || 'User', email: userEmail || '' }),
       });
 
+      const selectedQuantity = Math.max(1, parseInt(quantity, 10) || 1);
       const res = await fetch(`${BASE}/rest/v1/cart_items`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': `Bearer ${accessToken}`, 'Prefer': 'resolution=ignore-duplicates,return=representation' },
-        body: JSON.stringify({ user_id: userId, product_id: productId }),
+        body: JSON.stringify({ user_id: userId, product_id: productId, quantity: selectedQuantity }),
       });
       if (!res.ok) { console.error('[DB.cart.add] failed:', res.status, await res.text()); return null; }
       const rows = await res.json().catch(() => []);
@@ -760,6 +762,25 @@ export const DB = {
       return data || [];
     },
 
+    async getBySeller(sellerId) {
+      const { data, error } = await sb.from('order_items')
+        .select('*, order:orders(*, escrow(*)), product:products(id,title,images:product_images(image_url))')
+        .eq('seller_id', sellerId);
+      if (error) { console.error('[DB.orders.getBySeller]', error); return []; }
+
+      const grouped = new Map();
+      for (const item of data || []) {
+        const order = item.order;
+        if (!order?.id) continue;
+        if (!grouped.has(order.id)) grouped.set(order.id, { ...order, items: [] });
+        grouped.get(order.id).items.push({
+          ...item,
+          order: undefined,
+        });
+      }
+      return Array.from(grouped.values()).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    },
+
     /** Checkout: insert order + items + escrow atomically via native fetch */
     async checkout({ buyerId, items, buyerName, buyerEmail }) {
       const BASE = 'https://mvxaocebjvrlszcevqir.supabase.co';
@@ -781,7 +802,12 @@ export const DB = {
         body: JSON.stringify({ id: buyerId, name: buyerName || 'User', email: buyerEmail || '' }),
       });
 
-      const total = items.reduce((s, i) => s + i.price, 0);
+      const normalizedItems = items.map(item => ({
+        ...item,
+        price: Number(item.price) || 0,
+        quantity: Math.max(1, Number(item.quantity || 1)),
+      }));
+      const total = normalizedItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
       // 1. Insert order
       const orderRes = await fetch(`${BASE}/rest/v1/orders`, {
@@ -793,16 +819,37 @@ export const DB = {
       if (!order?.id) return null;
 
       // 2. Insert order_items
-      await fetch(`${BASE}/rest/v1/order_items`, {
+      const itemsRes = await fetch(`${BASE}/rest/v1/order_items`, {
         method: 'POST', headers: hdrs(),
-        body: JSON.stringify(items.map(i => ({ order_id: order.id, product_id: i.productId, seller_id: i.sellerId, price: i.price }))),
+        body: JSON.stringify(normalizedItems.map(i => ({
+          order_id: order.id,
+          product_id: i.productId,
+          seller_id: i.sellerId,
+          price: i.price,
+          quantity: i.quantity,
+        }))),
       });
+      if (!itemsRes.ok) { console.error('[DB.orders.checkout.items] insert failed:', await itemsRes.text()); return null; }
 
       // 3. Insert escrow (simulated hold)
-      await fetch(`${BASE}/rest/v1/escrow`, {
+      const escrowRes = await fetch(`${BASE}/rest/v1/escrow`, {
         method: 'POST', headers: hdrs(),
         body: JSON.stringify({ order_id: order.id, amount: total }),
       });
+      if (!escrowRes.ok) console.error('[DB.orders.checkout.escrow] insert failed:', await escrowRes.text());
+
+      for (const item of normalizedItems) {
+        if (!item.productId) continue;
+        const currentQty = Number(item.productQuantity);
+        if (!Number.isFinite(currentQty)) continue;
+        const nextQty = Math.max(0, currentQty - item.quantity);
+        const qtyRes = await fetch(`${BASE}/rest/v1/products?id=eq.${encodeURIComponent(item.productId)}`, {
+          method: 'PATCH',
+          headers: hdrs({ Prefer: 'return=minimal' }),
+          body: JSON.stringify({ quantity: nextQty }),
+        });
+        if (!qtyRes.ok) console.error('[DB.orders.checkout.quantity] update failed:', await qtyRes.text());
+      }
 
       // 4. Clear cart
       await fetch(`${BASE}/rest/v1/cart_items?user_id=eq.${buyerId}`, {

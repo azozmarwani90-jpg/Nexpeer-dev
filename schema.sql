@@ -44,6 +44,7 @@ create table if not exists public.products (
   title       text not null,
   description text default '',
   price       numeric(12,2) not null check (price >= 0),
+  quantity    integer not null default 1,
   condition   text not null default 'Good' check (condition in ('New','Like New','Excellent','Good','Fair')),
   category_id int references public.categories(id),
   location    text not null default '',

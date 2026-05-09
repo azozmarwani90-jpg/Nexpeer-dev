@@ -89,16 +89,24 @@ function initMobileMenu() {
    GALLERY (product-details)
 ════════════════════════════════════════════════════════════ */
 function initGallery() {
-  const main   = document.getElementById('main-img');
-  const thumbs = document.querySelectorAll('.gallery-thumb');
+  const main   = document.getElementById('mainImage');
+  const thumbs = document.querySelectorAll('.thumbnail');
   if (!main || !thumbs.length) return;
   thumbs.forEach(t => {
     t.addEventListener('click', () => {
-      thumbs.forEach(x => x.classList.remove('active'));
-      t.classList.add('active');
-      main.src = t.dataset.full || t.querySelector('img')?.src || '';
+      setMainImage(t);
     });
   });
+}
+
+function setMainImage(el) {
+  const img = el?.querySelector('img');
+  const main = document.getElementById('mainImage');
+  if (!img || !main) return;
+  document.querySelectorAll('.thumbnail').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  main.src = img.src;
+  main.alt = img.alt || 'Product image';
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -170,15 +178,26 @@ function initScrollReveal() {
 /* ════════════════════════════════════════════════════════════
    PRODUCT CARD RENDERER
 ════════════════════════════════════════════════════════════ */
+function getQuantityInfo(product) {
+  const quantity = product.quantity == null
+    ? null
+    : Math.max(0, parseInt(product.quantity, 10) || 0);
+  if (quantity == null) return { quantity, text: 'Availability unavailable', className: 'unavailable' };
+  if (quantity === 0) return { quantity, text: 'Out of stock', className: 'unavailable' };
+  if (quantity === 1) return { quantity, text: 'Only 1 available', className: 'low-quantity' };
+  return { quantity, text: `${quantity} available`, className: '' };
+}
+
 function renderProductCard(p, basePath = '') {
   const badge = p.badge
     ? `<span class="product-badge badge-${escapeHtml(p.badge)}">${p.badge === 'verified' ? '✓ Verified' : '⭐ Featured'}</span>`
     : '';
   const img = p.image || `https://placehold.co/600x400?text=${encodeURIComponent(p.title)}`;
+  const quantityInfo = getQuantityInfo(p);
   return `
     <a href="${basePath}product-details.html?id=${escapeHtml(p.id)}" class="product-card">
-      <div class="product-image-wrap">
-        <img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" class="product-img" loading="lazy"
+      <div class="product-image">
+        <img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" loading="lazy"
              onerror="this.src='https://placehold.co/600x400?text=No+Image'">
         <button class="product-save" data-id="${escapeHtml(p.id)}" aria-label="Save" aria-pressed="false">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -192,6 +211,7 @@ function renderProductCard(p, basePath = '') {
           <span>${escapeHtml(p.location)}</span>
           <span class="product-condition">${escapeHtml(p.condition)}</span>
         </div>
+        <div class="product-card-quantity ${quantityInfo.className}">${quantityInfo.text}</div>
         <div class="product-time">${timeAgo(p.created_at)}</div>
       </div>
     </a>`;
@@ -216,7 +236,7 @@ function renderTrendingCard(p, basePath = '') {
 function renderSkeletons(container, count = 8) {
   container.innerHTML = Array(count).fill(0).map(() => `
     <div class="product-card skeleton-card">
-      <div class="skeleton skeleton-img"></div>
+      <div class="product-image skeleton skeleton-img"></div>
       <div class="product-info">
         <div class="skeleton skeleton-title"></div>
         <div class="skeleton skeleton-price"></div>
@@ -376,7 +396,7 @@ async function initProductPage() {
   if (bcTitle) bcTitle.textContent = product.title;
 
   // Gallery
-  const mainImg = document.getElementById('main-img');
+  const mainImg = document.getElementById('mainImage');
   const thumbsContainer = document.querySelector('.gallery-thumbs');
   const imgs = product.images?.length ? product.images : [{ url: product.image }];
 
@@ -387,7 +407,7 @@ async function initProductPage() {
 
   if (thumbsContainer) {
     thumbsContainer.innerHTML = imgs.map((img, i) => `
-      <div class="gallery-thumb ${i === 0 ? 'active' : ''}" data-full="${escapeHtml(img.url)}">
+      <div class="thumbnail ${i === 0 ? 'active' : ''}" onclick="setMainImage(this)">
         <img src="${escapeHtml(img.url)}" alt="Image ${i+1}" loading="lazy"
              onerror="this.src='https://placehold.co/200x150?text=Image'">
       </div>`).join('');
@@ -414,7 +434,17 @@ async function initProductPage() {
   setEl('pd-title', product.title);
   const priceEl = document.getElementById('pd-price');
   if (priceEl) priceEl.textContent = formatPrice(product.price);
-  setEl('pd-rating-line', `· Listed ${timeAgo(product.created_at)}`);
+  const quantityInfo = getQuantityInfo(product);
+  const canAddToCart = Number.isFinite(quantityInfo.quantity) && quantityInfo.quantity > 0;
+  const qtyBox = document.getElementById('quantityBox');
+  if (qtyBox) {
+    qtyBox.textContent = quantityInfo.text;
+    qtyBox.classList.toggle('unavailable', !canAddToCart);
+    qtyBox.classList.toggle('low-quantity', quantityInfo.quantity === 1);
+  }
+  const ratingSection = document.getElementById('ratingSection');
+  if (ratingSection) ratingSection.style.display = quantityInfo.quantity > 1 ? '' : 'none';
+  setEl('pd-rating-line', `Listed ${timeAgo(product.created_at)}`);
   setEl('pd-location', product.location);
   setEl('pd-short-desc', product.description);
 
@@ -499,13 +529,23 @@ async function initProductPage() {
   // ── Offer & Cart buttons ──────────────────────────────────────
   const offerBtn    = document.getElementById('pd-offer-btn');
   const cartBtn     = document.getElementById('pd-cart-btn');
+  const cartQtyWrap = document.getElementById('cart-quantity-wrap');
+  const cartQtyInput = document.getElementById('cart-quantity-input');
   const offerModal  = document.getElementById('offer-modal');
   const offerPriceEl = document.getElementById('offer-listed-price');
   const isOwnListing = Auth.getUser()?.id === product.seller_id;
 
   if (isOwnListing) {
     if (offerBtn) offerBtn.style.display = 'none';
-    if (cartBtn)  cartBtn.style.display  = 'none';
+  }
+  if (cartQtyInput && canAddToCart) {
+    cartQtyInput.max = String(quantityInfo.quantity);
+    cartQtyInput.value = '1';
+  }
+  if (cartQtyWrap) cartQtyWrap.style.display = canAddToCart ? '' : 'none';
+  if (cartBtn) {
+    cartBtn.style.display = canAddToCart ? '' : 'none';
+    cartBtn.disabled = !canAddToCart;
   }
   if (offerPriceEl) offerPriceEl.textContent = formatPrice(product.price);
 
@@ -546,12 +586,17 @@ async function initProductPage() {
 
   if (cartBtn) {
     cartBtn.addEventListener('click', async () => {
+      if (!canAddToCart) return;
       const p = Auth.getProfile();
       if (!p) { AuthModal.open('login'); return; }
       if (isOwnListing) { showToast("You can't add your own listing to cart.", 'warning'); return; }
+      const selectedQuantity = Math.min(
+        quantityInfo.quantity,
+        Math.max(1, parseInt(cartQtyInput?.value, 10) || 1)
+      );
       const orig = cartBtn.textContent;
       cartBtn.disabled = true; cartBtn.textContent = 'Adding…';
-      const result = await DB.cart.add(p.id, product.id, p.name || p.email, p.email || '');
+      const result = await DB.cart.add(p.id, product.id, selectedQuantity, p.name || p.email, p.email || '');
       cartBtn.disabled = false;
       if (result !== undefined && result !== null) {
         cartBtn.textContent = '✓ Added to Cart';
@@ -661,6 +706,7 @@ async function initAddProduct() {
       setVal('title',       existingProduct.title);
       setVal('description', existingProduct.description);
       setVal('price',       existingProduct.price);
+      setVal('quantity',    existingProduct.quantity || 1);
       setVal('condition',   existingProduct.condition);
       setVal('location',    existingProduct.location);
       // Set category: try numeric ID first (DB-loaded options), then name text match
@@ -732,6 +778,7 @@ async function initAddProduct() {
       const title       = fd.get('title')?.trim();
       const description = fd.get('description')?.trim() || '';
       const price       = parseFloat(fd.get('price'));
+      const quantity    = Math.max(1, parseInt(fd.get('quantity'), 10) || 1);
       const condition   = fd.get('condition') || 'Good';
       const location    = fd.get('location')?.trim() || '';
       const categoryRaw = fd.get('category');
@@ -778,7 +825,7 @@ async function initAddProduct() {
         const patchRes = await fetch(`${BASE_E}/rest/v1/products?id=eq.${editId}`, {
           method: 'PATCH',
           headers: { ...AUTH_E, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-          body: JSON.stringify({ title, description, price: Number(price), condition, location, category_id: categoryId, status: 'pending', updated_at: new Date().toISOString() }),
+          body: JSON.stringify({ title, description, price: Number(price), quantity, condition, location, category_id: categoryId, status: 'pending', updated_at: new Date().toISOString() }),
         });
         if (!patchRes.ok) {
           const errJson = await patchRes.json().catch(() => ({}));
@@ -858,6 +905,7 @@ async function initAddProduct() {
         title,
         description,
         price:       Number(price),
+        quantity,
         condition,
         location,
         category_id: categoryId,
@@ -1079,11 +1127,13 @@ async function initProfile() {
   const grid = document.getElementById('profile-listings-grid');
   if (grid) {
     grid.innerHTML = products.length
-      ? products.map(p => `
+      ? products.map(p => {
+        const quantityInfo = getQuantityInfo(p);
+        return `
           <a href="../product-details.html?id=${escapeHtml(p.id)}" class="product-card ${p.status !== 'approved' ? 'product-card-pending' : ''}">
-            <div class="product-image-wrap">
+            <div class="product-image">
               <img src="${escapeHtml(p.image || 'https://placehold.co/600x400?text=No+Image')}"
-                   alt="${escapeHtml(p.title)}" class="product-img" loading="lazy"
+                   alt="${escapeHtml(p.title)}" loading="lazy"
                    onerror="this.src='https://placehold.co/600x400?text=No+Image'">
               ${p.status === 'pending' ? '<span class="product-badge" style="background:#F59E0B">Pending Review</span>' : ''}
               ${p.status === 'rejected' ? '<span class="product-badge" style="background:#EF4444">Rejected</span>' : ''}
@@ -1092,13 +1142,15 @@ async function initProfile() {
               <h3 class="product-title">${escapeHtml(p.title)}</h3>
               <div class="product-price">${formatPrice(p.price)}</div>
               <div class="product-meta"><span>${escapeHtml(p.location)}</span><span class="product-condition">${escapeHtml(p.condition)}</span></div>
+              <div class="product-card-quantity ${quantityInfo.className}">${quantityInfo.text}</div>
               ${isOwn ? `
                 <div class="product-actions mt-2" style="display:flex;gap:8px">
                   <button class="btn btn-sm btn-outline" onclick="event.preventDefault();editProduct('${p.id}')">Edit</button>
                   <button class="btn btn-sm" style="background:var(--danger);color:#fff" onclick="event.preventDefault();deleteProduct('${p.id}',this)">Delete</button>
                 </div>` : ''}
             </div>
-          </a>`).join('')
+          </a>`;
+      }).join('')
       : `<div class="empty-state" style="grid-column:1/-1">
            <div class="empty-icon">📦</div>
            <h3>No listings yet</h3>
@@ -1208,14 +1260,20 @@ async function initCart() {
     return;
   }
 
-  const subtotal = items.reduce((sum, i) => sum + (i.product?.price || 0), 0);
-  if (countEl)    countEl.textContent    = items.length;
+  const subtotal = items.reduce((sum, i) => {
+    const price = Number(i.product?.price) || 0;
+    const quantity = Math.max(1, Number(i.quantity || 1));
+    return sum + (price * quantity);
+  }, 0);
+  if (countEl)    countEl.textContent    = items.reduce((sum, item) => sum + Math.max(1, Number(item.quantity || 1)), 0);
   if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
   if (totalEl)    totalEl.textContent    = formatPrice(subtotal);
   if (summaryBox) summaryBox.style.display = '';
 
   itemsList.innerHTML = items.map(item => {
     const p   = item.product || {};
+    const price = Number(p.price) || 0;
+    const quantity = Math.max(1, Number(item.quantity || 1));
     const img = p.images?.[0]?.image_url || 'https://api.dicebear.com/7.x/shapes/svg?seed=' + p.id;
     return `
       <div class="cart-item" id="cart-item-${item.id}" style="display:flex;gap:1rem;align-items:center;padding:1rem;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:1rem;background:var(--surface)">
@@ -1223,7 +1281,7 @@ async function initCart() {
         <div style="flex:1;min-width:0">
           <div style="font-weight:600;margin-bottom:.25rem">${escapeHtml(p.title || 'Untitled')}</div>
           <div style="color:var(--text-muted);font-size:var(--text-sm)">${escapeHtml(p.condition || '')} &bull; ${escapeHtml(p.location || '')}</div>
-          <div style="font-weight:700;color:var(--primary);margin-top:.25rem">${formatPrice(p.price)}</div>
+          <div style="font-weight:700;color:var(--primary);margin-top:.25rem">${formatPrice(price)} × ${quantity}</div>
         </div>
         <button onclick="removeCartItem(this,'${item.id}','${p.id}')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1.25rem" title="Remove">&times;</button>
       </div>`;
@@ -1233,7 +1291,11 @@ async function initCart() {
     checkoutBtn.addEventListener('click', async () => {
       checkoutBtn.disabled = true; checkoutBtn.textContent = 'Processing…';
       const orderItems = items.map(i => ({
-        productId: i.product_id, sellerId: i.product?.seller_id, price: i.product?.price || 0,
+        productId: i.product_id,
+        sellerId: i.product?.seller_id,
+        price: Number(i.product?.price) || 0,
+        quantity: Math.max(1, Number(i.quantity || 1)),
+        productQuantity: Number(i.product?.quantity),
       }));
       const order = await DB.orders.checkout({
         buyerId: profile.id, items: orderItems,
@@ -1365,50 +1427,126 @@ async function initProfileOrders(userId) {
   if (!section) return;
   section.style.display = '';
 
-  const orders = await DB.orders.getByBuyer(userId);
+  const [buyerOrders, sellerOrders] = await Promise.all([
+    DB.orders.getByBuyer(userId),
+    DB.orders.getBySeller(userId),
+  ]);
   const list   = document.getElementById('orders-list');
   if (!list) return;
 
-  if (!orders.length) {
+  if (!buyerOrders.length && !sellerOrders.length) {
     list.innerHTML = '<p style="color:var(--text-muted)">No orders yet.</p>';
     return;
   }
 
-  list.innerHTML = orders.map(order => {
+  const renderOrder = (order, role) => {
     const esc    = order.escrow?.[0];
     const items  = order.items || [];
     const status = order.status;
+    const statusClass = status === 'completed'
+      ? 'badge-success'
+      : status === 'cancelled'
+        ? 'badge-muted'
+        : status === 'shipped'
+          ? 'badge-accent'
+          : 'badge-warning';
+    const actions = role === 'seller'
+      ? status === 'pending'
+        ? `<button onclick="sellerConfirmOrder('${order.id}',this)" class="btn btn-primary btn-sm">Confirm Order</button>
+           <button onclick="sellerCancelOrder('${order.id}',this)" class="btn btn-outline btn-sm">Cancel</button>`
+        : status === 'confirmed'
+          ? `<button onclick="sellerShipOrder('${order.id}',this)" class="btn btn-primary btn-sm">Mark Shipped</button>`
+          : ''
+      : status === 'shipped'
+        ? `<button onclick="markOrderReceived('${order.id}',this)" class="btn btn-primary btn-sm">Mark as Received</button>`
+        : (status === 'pending' || status === 'confirmed')
+          ? `<button onclick="cancelOrder('${order.id}',this)" class="btn btn-outline btn-sm">Cancel</button>`
+          : '';
     return `
       <div class="order-card" id="order-${order.id}" style="border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;margin-bottom:1rem;background:var(--surface)">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem">
-          <span style="font-weight:600">Order #${order.id.slice(0,8)}…</span>
-          <span class="badge ${status==='completed'?'badge-success':status==='cancelled'?'badge-muted':'badge-warning'}">${status}</span>
+          <span style="font-weight:600">${role === 'seller' ? 'Sale' : 'Order'} #${order.id.slice(0,8)}…</span>
+          <span class="badge ${statusClass}">${status}</span>
         </div>
         <div style="color:var(--text-muted);font-size:var(--text-sm);margin-bottom:.5rem">${new Date(order.created_at).toLocaleDateString()}</div>
         <ul style="margin:0 0 .75rem;padding-left:1.25rem">
-          ${items.map(i => `<li>${escapeHtml(i.product?.title || 'Item')} &mdash; ${formatPrice(i.price_at_purchase)}</li>`).join('')}
+          ${items.map(i => {
+            const price = Number(i.price) || 0;
+            const quantity = Math.max(1, Number(i.quantity || 1));
+            return `<li>${escapeHtml(i.product?.title || 'Item')} &mdash; ${formatPrice(price)}${quantity > 1 ? ` × ${quantity}` : ''}</li>`;
+          }).join('')}
         </ul>
-        <div style="font-weight:700">Total: ${formatPrice(order.total_amount)}</div>
+        <div style="font-weight:700">Total: ${formatPrice(Number(order.total_amount) || 0)}</div>
         ${esc ? `<div style="font-size:var(--text-sm);color:var(--text-muted);margin-top:.25rem">Escrow: ${esc.status}</div>` : ''}
-        ${status === 'paid' ? `
-          <div style="display:flex;gap:.5rem;margin-top:.75rem">
-            <button onclick="markOrderReceived('${order.id}',this)" class="btn btn-primary btn-sm">Mark as Received</button>
-            <button onclick="cancelOrder('${order.id}',this)" class="btn btn-outline btn-sm">Cancel</button>
-          </div>` : ''}
+        ${actions ? `<div style="display:flex;gap:.5rem;margin-top:.75rem;flex-wrap:wrap">${actions}</div>` : ''}
       </div>`;
-  }).join('');
+  };
+
+  list.innerHTML = `
+    ${buyerOrders.length ? `<h3 style="font-size:var(--text-base);font-weight:700;margin:0 0 .75rem">Purchases</h3>${buyerOrders.map(order => renderOrder(order, 'buyer')).join('')}` : ''}
+    ${sellerOrders.length ? `<h3 style="font-size:var(--text-base);font-weight:700;margin:1.5rem 0 .75rem">Sales</h3>${sellerOrders.map(order => renderOrder(order, 'seller')).join('')}` : ''}
+  `;
 }
+
+function updateOrderCardStatus(orderId, status) {
+  const card = document.getElementById('order-' + orderId);
+  if (!card) return;
+  const badge = card.querySelector('.badge');
+  if (badge) {
+    badge.textContent = status;
+    badge.className = 'badge ' + (status === 'completed'
+      ? 'badge-success'
+      : status === 'cancelled'
+        ? 'badge-muted'
+        : status === 'shipped'
+          ? 'badge-accent'
+          : 'badge-warning');
+  }
+  card.querySelectorAll('button').forEach(b => b.remove());
+}
+
+window.sellerConfirmOrder = async function(orderId, btn) {
+  btn.disabled = true;
+  const ok = await DB.orders.updateStatus(orderId, 'confirmed');
+  if (ok) {
+    updateOrderCardStatus(orderId, 'confirmed');
+    showToast('Order confirmed. Prepare it for shipping or pickup.', 'success');
+  } else {
+    btn.disabled = false;
+    showToast('Failed to confirm order.', 'error');
+  }
+};
+
+window.sellerShipOrder = async function(orderId, btn) {
+  btn.disabled = true;
+  const ok = await DB.orders.updateStatus(orderId, 'shipped');
+  if (ok) {
+    updateOrderCardStatus(orderId, 'shipped');
+    showToast('Order marked as shipped.', 'success');
+  } else {
+    btn.disabled = false;
+    showToast('Failed to update order.', 'error');
+  }
+};
+
+window.sellerCancelOrder = async function(orderId, btn) {
+  if (!confirm('Cancel this sale? The buyer will be refunded.')) return;
+  btn.disabled = true;
+  const ok = await DB.orders.updateStatus(orderId, 'cancelled');
+  if (ok) {
+    updateOrderCardStatus(orderId, 'cancelled');
+    showToast('Sale cancelled. Refund initiated.', 'info');
+  } else {
+    btn.disabled = false;
+    showToast('Failed to cancel order.', 'error');
+  }
+};
 
 window.markOrderReceived = async function(orderId, btn) {
   btn.disabled = true;
   const ok = await DB.orders.updateStatus(orderId, 'completed');
   if (ok) {
-    const card = document.getElementById('order-' + orderId);
-    if (card) {
-      const badge = card.querySelector('.badge');
-      if (badge) { badge.textContent = 'completed'; badge.className = 'badge badge-success'; }
-      card.querySelectorAll('button').forEach(b => b.remove());
-    }
+    updateOrderCardStatus(orderId, 'completed');
     showToast('Order marked as received. Funds released to seller.', 'success');
   } else {
     btn.disabled = false;
@@ -1421,12 +1559,7 @@ window.cancelOrder = async function(orderId, btn) {
   btn.disabled = true;
   const ok = await DB.orders.updateStatus(orderId, 'cancelled');
   if (ok) {
-    const card = document.getElementById('order-' + orderId);
-    if (card) {
-      const badge = card.querySelector('.badge');
-      if (badge) { badge.textContent = 'cancelled'; badge.className = 'badge badge-muted'; }
-      card.querySelectorAll('button').forEach(b => b.remove());
-    }
+    updateOrderCardStatus(orderId, 'cancelled');
     showToast('Order cancelled. Refund initiated.', 'info');
   } else {
     btn.disabled = false;
@@ -2058,6 +2191,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 ════════════════════════════════════════════════════════════ */
 Object.assign(window, {
   filterByCategory,
+  setMainImage,
   editProduct,
   deleteProduct,
   adminApprove,
@@ -2066,10 +2200,13 @@ Object.assign(window, {
   adminMakeAdmin,
   resolveReport,
   AuthModal,
-  removeCartItem,
-  respondOffer,
-  withdrawOffer,
-  markOrderReceived,
-  cancelOrder,
+  removeCartItem: window.removeCartItem,
+  respondOffer: window.respondOffer,
+  withdrawOffer: window.withdrawOffer,
+  sellerConfirmOrder: window.sellerConfirmOrder,
+  sellerShipOrder: window.sellerShipOrder,
+  sellerCancelOrder: window.sellerCancelOrder,
+  markOrderReceived: window.markOrderReceived,
+  cancelOrder: window.cancelOrder,
 });
 

@@ -88,7 +88,8 @@ CREATE TABLE IF NOT EXISTS public.order_items (
   order_id   uuid          NOT NULL REFERENCES public.orders(id)   ON DELETE CASCADE,
   product_id uuid          NOT NULL REFERENCES public.products(id),
   seller_id  uuid          NOT NULL REFERENCES public.users(id),
-  price      numeric(12,2) NOT NULL CHECK (price >= 0)
+  price      numeric(12,2) NOT NULL CHECK (price >= 0),
+  quantity   int           NOT NULL DEFAULT 1 CHECK (quantity >= 1)
 );
 
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
@@ -108,6 +109,15 @@ CREATE POLICY "order_items_buyer_read"
 
 CREATE POLICY "orders_seller_update"
   ON public.orders FOR UPDATE
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.order_items
+      WHERE order_id = id AND seller_id = auth.uid()
+    )
+  );
+
+CREATE POLICY "orders_seller_read"
+  ON public.orders FOR SELECT
   USING (
     EXISTS (
       SELECT 1 FROM public.order_items

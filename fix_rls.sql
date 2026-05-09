@@ -43,6 +43,9 @@ USING (
 );
 
 -- ── 2. PRODUCTS policies — fix admin check that breaks on missing users row ──
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS quantity integer NOT NULL DEFAULT 1;
+ALTER TABLE public.order_items ADD COLUMN IF NOT EXISTS quantity integer NOT NULL DEFAULT 1;
+
 DROP POLICY IF EXISTS "products_update_own"     ON public.products;
 DROP POLICY IF EXISTS "products_delete_own"     ON public.products;
 DROP POLICY IF EXISTS "products_read_approved"  ON public.products;
@@ -125,3 +128,46 @@ SELECT
   COALESCE(raw_user_meta_data->>'role', 'user')
 FROM auth.users
 ON CONFLICT (id) DO NOTHING;
+
+-- 6. ORDERS lifecycle policies
+DROP POLICY IF EXISTS "orders_buyer_read" ON public.orders;
+DROP POLICY IF EXISTS "orders_buyer_update" ON public.orders;
+DROP POLICY IF EXISTS "orders_seller_read" ON public.orders;
+DROP POLICY IF EXISTS "orders_seller_update" ON public.orders;
+DROP POLICY IF EXISTS "order_items_parties_read" ON public.order_items;
+
+CREATE POLICY "orders_buyer_read"
+ON public.orders FOR SELECT
+USING (auth.uid() = buyer_id);
+
+CREATE POLICY "orders_buyer_update"
+ON public.orders FOR UPDATE
+USING (auth.uid() = buyer_id);
+
+CREATE POLICY "orders_seller_read"
+ON public.orders FOR SELECT
+USING (
+  EXISTS (
+    SELECT 1 FROM public.order_items
+    WHERE order_id = id AND seller_id = auth.uid()
+  )
+);
+
+CREATE POLICY "orders_seller_update"
+ON public.orders FOR UPDATE
+USING (
+  EXISTS (
+    SELECT 1 FROM public.order_items
+    WHERE order_id = id AND seller_id = auth.uid()
+  )
+);
+
+CREATE POLICY "order_items_parties_read"
+ON public.order_items FOR SELECT
+USING (
+  auth.uid() = seller_id
+  OR EXISTS (
+    SELECT 1 FROM public.orders
+    WHERE id = order_id AND buyer_id = auth.uid()
+  )
+);

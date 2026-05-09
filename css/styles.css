@@ -1451,19 +1451,22 @@ textarea.form-control { resize: vertical; min-height: 120px; }
   box-shadow: 0 12px 32px rgba(37,99,235,0.14), 0 4px 12px rgba(0,0,0,0.08);
 }
 
-.product-img {
+.product-image {
   position: relative;
+  width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
+  border-radius: 12px;
   background: var(--surface-2);
 }
-.product-img img {
+.product-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .4s ease;
+  transition: transform 0.3s ease;
+  display: block;
 }
-.product-card:hover .product-img img { transform: scale(1.06); }
+.product-image:hover img { transform: scale(1.05); }
 .product-save {
   position: absolute;
   top: 8px; right: 8px;
@@ -1566,28 +1569,47 @@ textarea.form-control { resize: vertical; min-height: 120px; }
   gap: var(--space-10);
   align-items: start;
 }
-.gallery-main {
-  border-radius: var(--radius-xl);
-  overflow: hidden;
+.product-main-image {
+  width: 100%;
   aspect-ratio: 4/3;
+  overflow: hidden;
+  border-radius: 16px;
   background: var(--surface-2);
   border: 1px solid var(--border);
 }
-.gallery-main img { width: 100%; height: 100%; object-fit: cover; }
-.gallery-thumbs { display: flex; gap: var(--space-3); margin-top: var(--space-3); }
-.gallery-thumb {
-  width: 72px; height: 72px;
-  border-radius: var(--radius);
+.product-main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.gallery-thumbs {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.thumbnail {
+  width: 80px;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 80px;
+  border-radius: 8px;
   overflow: hidden;
   cursor: pointer;
   border: 2px solid var(--border);
   transition: var(--transition);
 }
-.gallery-thumb:hover, .gallery-thumb.active {
+.thumbnail:hover, .thumbnail.active {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--primary-light);
 }
-.gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 .product-sidebar {
   position: sticky;
@@ -1608,7 +1630,62 @@ textarea.form-control { resize: vertical; min-height: 120px; }
   color: var(--primary);
   margin-bottom: var(--space-4);
 }
+.product-quantity {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.product-quantity.low-quantity {
+  background: rgba(245,158,11,.12);
+  border-color: rgba(245,158,11,.35);
+  color: #b45309;
+}
+.product-quantity.unavailable {
+  background: rgba(239,68,68,.1);
+  border-color: rgba(239,68,68,.35);
+  color: #b91c1c;
+}
+.product-card-quantity {
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.product-card-quantity.low-quantity { color: #b45309; }
+.product-card-quantity.unavailable { color: #b91c1c; }
 .detail-actions { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-5); }
+.cart-quantity-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.cart-quantity-wrap label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.cart-quantity-wrap input {
+  width: 88px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-weight: 700;
+}
 
 .seller-preview {
   display: flex;
@@ -2687,7 +2764,7 @@ tbody tr:hover { background: var(--surface-2); }
 .skeleton { background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--radius); }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .skeleton-card { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); }
-.skeleton-img  { height: 200px; }
+.skeleton-img  { aspect-ratio: 1 / 1; height: auto; }
 .skeleton-body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
 .skeleton-title { height: 18px; width: 70%; }
 .skeleton-price { height: 22px; width: 40%; }
